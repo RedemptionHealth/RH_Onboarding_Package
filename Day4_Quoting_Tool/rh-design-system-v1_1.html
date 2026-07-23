@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Redemption Health — UI Design System v1.1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+  :root {
+    --rh-navy:        #0f1f3d;
+    --rh-deep:        #00071b;
+    --rh-gold:        #755b00;
+    --rh-gold-light:  #fed977;
+    --rh-gold-dim:    #e6c364;
+    --surface-page:   #f7f9fe;
+    --surface-low:    #f1f4f9;
+    --surface-mid:    #ebeef3;
+    --surface-high:   #e5e8ed;
+    --surface-highest:#dfe3e8;
+    --surface-white:  #ffffff;
+    --text-primary:   #181c20;
+    --text-secondary: #45474e;
+    --text-disabled:  #75777e;
+    --border-subtle:  #c5c6ce;
+    --error:          #ba1a1a;
+    --error-bg:       #ffdad6;
+    --success:        #166534;
+    --success-bg:     #dcfce7;
+    --warning:        #92400e;
+    --warning-bg:     #fef3c7;
+    --info-bg:        #eff6ff;
+    --info-border:    #bfdbfe;
+    --font-headline:  'Manrope', sans-serif;
+    --font-body:      'Inter', sans-serif;
+    --font-mono:      'JetBrains Mono', monospace;
+    --topbar-height:  56px;
+    --shadow-card:    0 2px 8px rgba(15,31,61,0.07), 0 0 1px rgba(15,31,61,0.08);
+    --shadow-elevated:0 8px 24px rgba(15,31,61,0.10), 0 0 1px rgba(15,31,61,0.06);
+    --shadow-footer:  0 -4px 16px rgba(15,31,61,0.06);
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #f7f9fe; color: #181c20; margin: 0; }
+  h1,h2,h3,h4 { font-family: 'Manrope', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: middle; }
+  .fill-icon { font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+  /* ── Doc nav sidebar (for the design system doc itself, not the platform) ── */
+  .doc-sidebar { width: 240px; min-height: 100vh; background: #0f1f3d; position: fixed; top: 0; left: 0; overflow-y: auto; }
+  .doc-content { margin-left: 240px; padding: 48px 56px; max-width: 1100px; }
+  .doc-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: rgba(255,255,255,0.55); font-size: 13px; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+  .doc-nav-item:hover { color: white; background: rgba(255,255,255,0.06); }
+  .doc-nav-item.active { color: white; border-left-color: #755b00; background: rgba(0,7,27,0.5); }
+  .doc-nav-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.3); padding: 20px 20px 6px; margin-top: 8px; }
+
+  .section { margin-bottom: 72px; scroll-margin-top: 32px; }
+  .section-title { font-size: 22px; font-weight: 800; color: #0f1f3d; margin: 0 0 6px; }
+  .section-desc { color: #45474e; font-size: 14px; margin: 0 0 28px; line-height: 1.6; }
+  .divider { border: none; border-top: 1px solid #e5e8ed; margin: 40px 0; }
+  pre { background: #0f1f3d; color: #e2e8f0; border-radius: 10px; padding: 20px 24px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.7; overflow-x: auto; margin: 12px 0; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #ebeef3; padding: 2px 6px; border-radius: 4px; color: #0f1f3d; }
+  .code-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #75777e; margin-bottom: 4px; }
+  .swatch { border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .swatch-color { height: 72px; }
+  .swatch-info { background: white; padding: 10px 12px; }
+  .swatch-name { font-weight: 700; font-size: 12px; color: #181c20; }
+  .swatch-hex { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #45474e; }
+  .swatch-use { font-size: 11px; color: #75777e; margin-top: 3px; }
+  .type-row { padding: 16px 0; border-bottom: 1px solid #ebeef3; display: flex; align-items: baseline; gap: 24px; }
+  .type-meta { width: 180px; flex-shrink: 0; }
+  .type-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #75777e; }
+  .type-spec { font-size: 11px; color: #45474e; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .demo-box { background: white; border: 1px solid #e5e8ed; border-radius: 12px; padding: 28px; margin-bottom: 12px; }
+  .demo-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #75777e; margin-bottom: 12px; }
+  .do-box { border: 2px solid #86efac; border-radius: 10px; padding: 16px; background: #f0fdf4; }
+  .dont-box { border: 2px solid #fca5a5; border-radius: 10px; padding: 16px; background: #fff5f5; }
+  .do-label { font-size: 10px; font-weight: 800; color: #166534; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .dont-label { font-size: 10px; font-weight: 800; color: #991b1b; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .rule-row { display: flex; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #ebeef3; align-items: flex-start; }
+  .rule-num { width: 24px; height: 24px; border-radius: 50%; background: #0f1f3d; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .rule-text { font-size: 13px; line-height: 1.6; color: #181c20; }
+  .rule-text strong { color: #0f1f3d; }
+
+  /* ── Card shadow used in demos ── */
+  .card-shadow { box-shadow: 0 2px 8px rgba(15,31,61,0.07), 0 0 1px rgba(15,31,61,0.08); }
+  .elevated-shadow { box-shadow: 0 8px 24px rgba(15,31,61,0.10), 0 0 1px rgba(15,31,61,0.06); }
+  .footer-shadow { box-shadow: 0 -4px 16px rgba(15,31,61,0.06); }
+
+  /* ── Step progress bar (demo) ── */
+  .step-connector { flex: 1; height: 2px; background: #dfe3e8; margin: 0 4px; position: relative; top: -14px; }
+  .step-connector.done { background: #0f1f3d; }
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Manrope',sans-serif; font-weight: 700; font-size: 13px; }
+  .step-dot.done    { background: #0f1f3d; color: white; }
+  .step-dot.active  { background: #755b00; color: white; box-shadow: 0 0 0 4px rgba(117,91,0,0.15); }
+  .step-dot.pending { background: white; color: #75777e; border: 2px solid #c5c6ce; }
+  .step-label-ds { font-size: 12px; text-align: center; margin-top: 6px; font-family: 'Inter',sans-serif; }
+  .step-label-ds.done    { color: #0f1f3d; font-weight: 600; }
+  .step-label-ds.active  { color: #755b00; font-weight: 700; }
+  .step-label-ds.pending { color: #75777e; font-weight: 400; }
+
+  /* ── Slide-over demo ── */
+  .slide-over-demo { transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+  .slide-over-demo.open { transform: translateX(0); }
+  .overlay-demo { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .overlay-demo.open { opacity: 1; pointer-events: all; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dfe3e8; border-radius: 10px; }
+
+  /* version badge */
+  .version-badge { display: inline-flex; align-items: center; gap: 6px; background: #fed977; color: #755b00; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; }
+  .changed-badge { display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; border: 1px solid #fcd34d; margin-left: 8px; }
+  .new-badge { display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #166534; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; border: 1px solid #86efac; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ── DOC NAV ── -->
+<aside class="doc-sidebar">
+  <div style="padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+      <div style="width:28px;height:28px;background:#755b00;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="color:white;font-size:16px;">health_and_safety</span>
+      </div>
+      <span style="color:white;font-family:'Manrope',sans-serif;font-weight:800;font-size:14px;">Redemption Health</span>
+    </div>
+    <div style="color:rgba(255,255,255,0.35);font-size:11px;margin-left:38px;">UI Design System v1.1</div>
+  </div>
+  <div class="doc-nav-section">Foundation</div>
+  <a class="doc-nav-item active" href="#overview"><span class="material-symbols-outlined" style="font-size:16px;">info</span> Overview</a>
+  <a class="doc-nav-item" href="#colors"><span class="material-symbols-outlined" style="font-size:16px;">palette</span> Color Tokens</a>
+  <a class="doc-nav-item" href="#typography"><span class="material-symbols-outlined" style="font-size:16px;">text_fields</span> Typography</a>
+  <a class="doc-nav-item" href="#spacing"><span class="material-symbols-outlined" style="font-size:16px;">space_bar</span> Spacing &amp; Layout</a>
+  <a class="doc-nav-item" href="#shadows"><span class="material-symbols-outlined" style="font-size:16px;">layers</span> Elevation &amp; Shadows</a>
+  <div class="doc-nav-section">Components</div>
+  <a class="doc-nav-item" href="#shell"><span class="material-symbols-outlined" style="font-size:16px;">dashboard</span> App Shell</a>
+  <a class="doc-nav-item" href="#stepprogress"><span class="material-symbols-outlined" style="font-size:16px;">linear_scale</span> Step Progress Bar</a>
+  <a class="doc-nav-item" href="#buttons"><span class="material-symbols-outlined" style="font-size:16px;">smart_button</span> Buttons</a>
+  <a class="doc-nav-item" href="#forms"><span class="material-symbols-outlined" style="font-size:16px;">edit_note</span> Form Inputs</a>
+  <a class="doc-nav-item" href="#checkbox"><span class="material-symbols-outlined" style="font-size:16px;">check_box</span> Checkbox</a>
+  <a class="doc-nav-item" href="#radio"><span class="material-symbols-outlined" style="font-size:16px;">radio_button_checked</span> Radio Button</a>
+  <a class="doc-nav-item" href="#toggle"><span class="material-symbols-outlined" style="font-size:16px;">toggle_on</span> Toggle / Switch</a>
+  <a class="doc-nav-item" href="#datepicker"><span class="material-symbols-outlined" style="font-size:16px;">calendar_month</span> Date Picker</a>
+  <a class="doc-nav-item" href="#dropzone"><span class="material-symbols-outlined" style="font-size:16px;">upload_file</span> File Upload</a>
+  <a class="doc-nav-item" href="#tabs"><span class="material-symbols-outlined" style="font-size:16px;">tab</span> Tabs</a>
+  <a class="doc-nav-item" href="#accordion"><span class="material-symbols-outlined" style="font-size:16px;">expand</span> Accordion</a>
+  <a class="doc-nav-item" href="#tooltip"><span class="material-symbols-outlined" style="font-size:16px;">tooltip</span> Tooltip</a>
+  <a class="doc-nav-item" href="#toast"><span class="material-symbols-outlined" style="font-size:16px;">notifications_active</span> Toast</a>
+  <a class="doc-nav-item" href="#modal"><span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span> Modal / Dialog</a>
+  <a class="doc-nav-item" href="#pagination"><span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span> Pagination</a>
+  <a class="doc-nav-item" href="#multiselect"><span class="material-symbols-outlined" style="font-size:16px;">checklist</span> Multi-select</a>
+  <a class="doc-nav-item" href="#loading"><span class="material-symbols-outlined" style="font-size:16px;">progress_activity</span> Loading</a>
+  <a class="doc-nav-item" href="#avatar"><span class="material-symbols-outlined" style="font-size:16px;">account_circle</span> Avatar</a>
+  <a class="doc-nav-item" href="#confirmdialog"><span class="material-symbols-outlined" style="font-size:16px;">warning</span> Confirmation Dialog</a>
+  <a class="doc-nav-item" href="#emptystate"><span class="material-symbols-outlined" style="font-size:16px;">inbox</span> Empty State</a>
+  <a class="doc-nav-item" href="#search"><span class="material-symbols-outlined" style="font-size:16px;">search</span> Search Input</a>
+  <a class="doc-nav-item" href="#cards"><span class="material-symbols-outlined" style="font-size:16px;">crop_square</span> Cards &amp; Sections</a>
+  <a class="doc-nav-item" href="#banners"><span class="material-symbols-outlined" style="font-size:16px;">notification_important</span> Banners &amp; Alerts</a>
+  <a class="doc-nav-item" href="#tables"><span class="material-symbols-outlined" style="font-size:16px;">table</span> Tables &amp; Grids</a>
+  <a class="doc-nav-item" href="#badges"><span class="material-symbols-outlined" style="font-size:16px;">label</span> Badges &amp; Tags</a>
+  <div class="doc-nav-section">Patterns</div>
+  <a class="doc-nav-item" href="#slideovr"><span class="material-symbols-outlined" style="font-size:16px;">side_navigation</span> Slide-Overs</a>
+  <a class="doc-nav-item" href="#footer"><span class="material-symbols-outlined" style="font-size:16px;">bottom_panel_open</span> Sticky Footer</a>
+  <a class="doc-nav-item" href="#rules"><span class="material-symbols-outlined" style="font-size:16px;">rule</span> Implementation Rules</a>
+  <a class="doc-nav-item" href="#tailwind"><span class="material-symbols-outlined" style="font-size:16px;">code</span> Tailwind Config</a>
+</aside>
+
+<!-- ── DOC CONTENT ── -->
+<main class="doc-content">
+
+  <!-- ═══ OVERVIEW ═══ -->
+  <section class="section" id="overview">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <h1 class="section-title" style="margin:0;">Redemption Health UI Design System</h1>
+      <span class="version-badge">v1.1 — March 2026</span>
+    </div>
+    <p class="section-desc">This is the single source of truth for all UI implementation on the Redemption Health platform. Every screen must use these tokens, patterns, and components.</p>
+
+    <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:16px 20px;display:flex;gap:12px;align-items:flex-start;margin-bottom:20px;">
+      <span class="material-symbols-outlined fill-icon" style="color:#d97706;flex-shrink:0;margin-top:1px;">info</span>
+      <div>
+        <div style="font-weight:700;font-size:13px;color:#92400e;margin-bottom:4px;">v1.1 Changes from v1.0</div>
+        <div style="font-size:13px;color:#78350f;line-height:1.6;">
+          The platform shell has been corrected based on developer feedback. <strong>There is no sidebar in the RH platform.</strong> Navigation is top-bar only with breadcrumbs. The wizard step navigator is a horizontal step progress bar within the page content — not a sidebar component. The <code>&lt;RHSidebar&gt;</code> component from v1.0 has been removed. The <code>&lt;RHStepProgress&gt;</code> component is new. Rendered live examples for Tables and Slide-Overs have been added.
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+      <div style="background:#0f1f3d;border-radius:12px;padding:20px;">
+        <span class="material-symbols-outlined fill-icon" style="color:#fed977;font-size:22px;margin-bottom:8px;display:block;">palette</span>
+        <div style="color:white;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px;">Navy + Gold</div>
+        <div style="color:rgba(255,255,255,0.5);font-size:12px;">Deep navy top bar with gold accent. No purple, no blue CTAs.</div>
+      </div>
+      <div style="background:white;border:1px solid #e5e8ed;border-radius:12px;padding:20px;">
+        <span class="material-symbols-outlined fill-icon" style="color:#0f1f3d;font-size:22px;margin-bottom:8px;display:block;">text_fields</span>
+        <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#0f1f3d;margin-bottom:4px;">Manrope + Inter</div>
+        <div style="font-size:12px;color:#45474e;">Manrope for all headings/labels. Inter for body. Never Arial or system fonts.</div>
+      </div>
+      <div style="background:white;border:1px solid #e5e8ed;border-radius:12px;padding:20px;">
+        <span class="material-symbols-outlined fill-icon" style="color:#0f1f3d;font-size:22px;margin-bottom:8px;display:block;">hub</span>
+        <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#0f1f3d;margin-bottom:4px;">Material Symbols</div>
+        <div style="font-size:12px;color:#45474e;">Material Symbols Outlined only. FILL=1 for active/selected states only.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ COLORS ═══ -->
+  <section class="section" id="colors">
+    <h2 class="section-title">Color Tokens</h2>
+    <p class="section-desc">All colors are defined as CSS variables in <code>:root</code> and as Tailwind custom colors. Never use raw hex values in component code — always reference a token.</p>
+
+    <h3 style="font-size:14px;font-weight:700;color:#0f1f3d;margin:0 0 12px;">Primary Palette</h3>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px;">
+      <div class="swatch"><div class="swatch-color" style="background:#0f1f3d;"></div><div class="swatch-info"><div class="swatch-name">rh-navy</div><div class="swatch-hex">#0f1f3d</div><div class="swatch-use">Top bar bg, cards, CTAs</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#00071b;"></div><div class="swatch-info"><div class="swatch-name">rh-deep</div><div class="swatch-hex">#00071b</div><div class="swatch-use">Hover states</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#755b00;"></div><div class="swatch-info"><div class="swatch-name">rh-gold</div><div class="swatch-hex">#755b00</div><div class="swatch-use">Active step, accents</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#fed977;"></div><div class="swatch-info"><div class="swatch-name">rh-gold-light</div><div class="swatch-hex">#fed977</div><div class="swatch-use">Badge bg, chip bg</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#e6c364;"></div><div class="swatch-info"><div class="swatch-name">rh-gold-dim</div><div class="swatch-hex">#e6c364</div><div class="swatch-use">Muted gold borders</div></div></div>
+    </div>
+
+    <h3 style="font-size:14px;font-weight:700;color:#0f1f3d;margin:24px 0 12px;">Surface Hierarchy</h3>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:28px;">
+      <div class="swatch"><div class="swatch-color" style="background:#f7f9fe;border:1px solid #dfe3e8;"></div><div class="swatch-info"><div class="swatch-name">surface-page</div><div class="swatch-hex">#f7f9fe</div><div class="swatch-use">Page background</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f1f4f9;border:1px solid #dfe3e8;"></div><div class="swatch-info"><div class="swatch-name">surface-low</div><div class="swatch-hex">#f1f4f9</div><div class="swatch-use">Input bg, section bg</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#ebeef3;border:1px solid #dfe3e8;"></div><div class="swatch-info"><div class="swatch-name">surface-mid</div><div class="swatch-hex">#ebeef3</div><div class="swatch-use">Dividers, subtle bg</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#e5e8ed;border:1px solid #dfe3e8;"></div><div class="swatch-info"><div class="swatch-name">surface-high</div><div class="swatch-hex">#e5e8ed</div><div class="swatch-use">Table headers, toggles</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#dfe3e8;border:1px solid #ccc;"></div><div class="swatch-info"><div class="swatch-name">surface-highest</div><div class="swatch-hex">#dfe3e8</div><div class="swatch-use">Read-only inputs</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#ffffff;border:1px solid #dfe3e8;"></div><div class="swatch-info"><div class="swatch-name">surface-white</div><div class="swatch-hex">#ffffff</div><div class="swatch-use">Card bg, modal bg</div></div></div>
+    </div>
+
+    <div class="do-box" style="margin-bottom:10px;">
+      <div class="do-label">✓ Always reference tokens</div>
+      <pre style="margin:0;font-size:12px;">/* CSS variables */
+background-color: var(--rh-navy);
+/* Tailwind tokens */
+&lt;div class="bg-rh-navy text-on-surface-var"&gt;</pre>
+    </div>
+    <div class="dont-box">
+      <div class="dont-label">✗ Never use raw hex in components</div>
+      <pre style="margin:0;font-size:12px;">background-color: #0f1f3d;   /* ← WRONG */
+color: #45474e;               /* ← WRONG */</pre>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TYPOGRAPHY ═══ -->
+  <section class="section" id="typography">
+    <h2 class="section-title">Typography</h2>
+    <p class="section-desc">Two fonts only. Manrope for headings and labels. Inter for body content. Load both from Google Fonts — exact weights below are required.</p>
+
+    <div class="demo-box" style="margin-bottom:20px;">
+      <div class="code-label">Google Fonts import — required on every page</div>
+      <pre style="margin:0;">&lt;link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/&gt;</pre>
+    </div>
+
+    <div style="background:white;border:1px solid #e5e8ed;border-radius:12px;padding:24px;margin-bottom:20px;">
+      <div class="type-row"><div class="type-meta"><div class="type-label">Page Title</div><div class="type-spec">Manrope 800 · 24px</div></div><div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:#0f1f3d;">Group Census</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-label">Section Heading</div><div class="type-spec">Manrope 600 · 14px</div></div><div style="font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;color:#0f1f3d;">Client Information</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-label">Form Label</div><div class="type-spec">Inter 600 · 11px · uppercase · tracking</div></div><div style="font-family:'Inter',sans-serif;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;">Effective Date *</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-label">Body / Input</div><div class="type-spec">Inter 400 · 14px</div></div><div style="font-family:'Inter',sans-serif;font-size:14px;color:#181c20;">Select client...</div></div>
+      <div class="type-row"><div class="type-meta"><div class="type-label">Helper / Caption</div><div class="type-spec">Inter 400 · 12px · text-secondary</div></div><div style="font-family:'Inter',sans-serif;font-size:12px;color:#45474e;">Total workforce eligible for coverage</div></div>
+      <div class="type-row" style="border:none;"><div class="type-meta"><div class="type-label">Stat Number</div><div class="type-spec">Manrope 700 · 24px</div></div><div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:24px;color:#0f1f3d;">356</div></div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ SPACING ═══ -->
+  <section class="section" id="spacing">
+    <h2 class="section-title">Spacing &amp; Layout</h2>
+    <p class="section-desc">The platform uses a 4px base grid. The main layout has <strong>no sidebar</strong> — the top bar spans the full viewport. Content is centered with a max-width per page type.</p>
+
+    <div class="demo-box">
+      <div class="code-label">Fixed layout dimensions</div>
+      <pre style="margin:0;">--topbar-height:   56px;   /* h-14 — full width, no offset */
+--footer-height:   64px;   /* h-16 — full width, no offset */
+--content-padding: 24px;   /* px-6 in Tailwind */
+--section-gap:     16px;   /* mb-4 between sections */
+--card-padding:    20px;   /* px-5 py-4 in Tailwind */</pre>
+    </div>
+
+    <h3 style="font-size:14px;font-weight:700;color:#0f1f3d;margin:24px 0 12px;">Content Width Rules</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div style="background:white;border:1px solid #e5e8ed;border-radius:10px;padding:16px;"><div style="font-weight:700;font-size:13px;color:#0f1f3d;margin-bottom:6px;">Quoting Wizard steps</div><code>max-w-3xl mx-auto px-6</code><div style="font-size:12px;color:#45474e;margin-top:6px;">768px max — keeps form fields readable</div></div>
+      <div style="background:white;border:1px solid #e5e8ed;border-radius:10px;padding:16px;"><div style="font-weight:700;font-size:13px;color:#0f1f3d;margin-bottom:6px;">Mapping &amp; Validation sub-step</div><code>max-w-4xl mx-auto px-6</code><div style="font-size:12px;color:#45474e;margin-top:6px;">896px max — data grids need more width</div></div>
+      <div style="background:white;border:1px solid #e5e8ed;border-radius:10px;padding:16px;"><div style="font-weight:700;font-size:13px;color:#0f1f3d;margin-bottom:6px;">RFP List / Dashboard pages</div><code>max-w-7xl mx-auto px-6</code><div style="font-size:12px;color:#45474e;margin-top:6px;">Full-width data tables and card lists</div></div>
+      <div style="background:white;border:1px solid #e5e8ed;border-radius:10px;padding:16px;"><div style="font-weight:700;font-size:13px;color:#0f1f3d;margin-bottom:6px;">Slide-over panels</div><code>w-[480px]</code> standard · <code>w-[520px]</code> wide<div style="font-size:12px;color:#45474e;margin-top:6px;">Fixed width from right edge — never percentage</div></div>
+    </div>
+
+    <div class="code-label">Standard page wrapper — use for all wizard steps</div>
+    <pre>&lt;main class="pt-14 pb-20 min-h-screen"&gt;
+  &lt;div class="max-w-3xl mx-auto px-6 py-8"&gt;
+    &lt;!-- Step progress bar card goes here first --&gt;
+    &lt;!-- Page heading --&gt;
+    &lt;!-- Section cards --&gt;
+  &lt;/div&gt;
+&lt;/main&gt;
+
+&lt;!-- IMPORTANT: pt-14 accounts for the fixed 56px top bar.
+     pb-20 accounts for the fixed 64px sticky footer + breathing room.
+     No ml-64 offset — there is no sidebar. --&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ SHADOWS ═══ -->
+  <section class="section" id="shadows">
+    <h2 class="section-title">Elevation &amp; Shadows</h2>
+    <p class="section-desc">Three shadow levels. Use the named CSS classes — not raw box-shadow values inline.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+      <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(15,31,61,0.07), 0 0 1px rgba(15,31,61,0.08);"><div style="font-weight:700;font-size:12px;color:#0f1f3d;margin-bottom:4px;">card-shadow</div><div style="font-size:11px;color:#45474e;">Cards, sections, default panels</div><code style="display:block;margin-top:8px;font-size:10px;">.card-shadow</code></div>
+      <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 8px 24px rgba(15,31,61,0.10), 0 0 1px rgba(15,31,61,0.06);"><div style="font-weight:700;font-size:12px;color:#0f1f3d;margin-bottom:4px;">elevated-shadow</div><div style="font-size:11px;color:#45474e;">Slide-overs, modals, dropdowns</div><code style="display:block;margin-top:8px;font-size:10px;">.elevated-shadow</code></div>
+      <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 -4px 16px rgba(15,31,61,0.06);"><div style="font-weight:700;font-size:12px;color:#0f1f3d;margin-bottom:4px;">footer-shadow</div><div style="font-size:11px;color:#45474e;">Sticky footer — upward shadow</div><code style="display:block;margin-top:8px;font-size:10px;">.footer-shadow</code></div>
+    </div>
+    <pre>.card-shadow     { box-shadow: 0 2px 8px rgba(15,31,61,0.07), 0 0 1px rgba(15,31,61,0.08); }
+.elevated-shadow { box-shadow: 0 8px 24px rgba(15,31,61,0.10), 0 0 1px rgba(15,31,61,0.06); }
+.footer-shadow   { box-shadow: 0 -4px 16px rgba(15,31,61,0.06); }</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ APP SHELL ═══ -->
+  <section class="section" id="shell">
+    <h2 class="section-title">App Shell <span class="changed-badge">↻ Updated in v1.1</span></h2>
+    <p class="section-desc">The shell has <strong>no sidebar</strong>. It consists of a full-width top bar and a full-width sticky footer. There is no <code>ml-64</code> offset on any content and no <code>left-64</code> on any footer.</p>
+
+    <!-- Live demo -->
+    <div class="demo-box" style="padding:0;overflow:hidden;">
+      <div class="demo-label" style="padding:16px 20px 0 20px;">Live example — Top Bar</div>
+      <div style="background:#0f1f3d;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:28px;height:28px;background:#755b00;border-radius:5px;display:flex;align-items:center;justify-content:center;">
+              <span class="material-symbols-outlined" style="color:white;font-size:15px;">health_and_safety</span>
+            </div>
+            <span style="color:white;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;">Redemption Health</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:rgba(255,255,255,0.3);">/</span>
+            <a href="#" style="color:rgba(255,255,255,0.5);text-decoration:none;">Request For Proposal</a>
+            <span style="color:rgba(255,255,255,0.3);">/</span>
+            <span style="color:white;font-weight:500;">Brame Specialty Company</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div style="position:relative;padding:8px;cursor:pointer;">
+            <span class="material-symbols-outlined" style="color:rgba(255,255,255,0.5);font-size:20px;">notifications</span>
+            <div style="position:absolute;top:6px;right:6px;width:6px;height:6px;background:#755b00;border-radius:50%;"></div>
+          </div>
+          <div style="padding:8px;cursor:pointer;"><span class="material-symbols-outlined" style="color:rgba(255,255,255,0.5);font-size:20px;">help_outline</span></div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#fed977;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f1f3d;margin-left:8px;">BT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logo contrast warning -->
+    <div style="background:#fff5f5;border:2px solid #fca5a5;border-radius:10px;padding:16px 20px;display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;">
+      <span class="material-symbols-outlined fill-icon" style="color:#ba1a1a;font-size:22px;flex-shrink:0;margin-top:1px;">error</span>
+      <div>
+        <div style="font-weight:800;font-size:13px;color:#991b1b;margin-bottom:6px;">⚠ Logo on dark background — production bug confirmed</div>
+        <div style="font-size:13px;color:#7f1d1d;line-height:1.7;">
+          The existing RH logo asset is <strong>dark navy</strong> — it is completely invisible on the navy top bar. This is a confirmed bug in the current production implementation (visible in both broker and carrier/underwriter views).<br/><br/>
+          <strong>Do not use the existing dark logo image/SVG on the top bar.</strong> The correct treatment — used in all mockups — is:
+          <ul style="margin:8px 0 0 18px;line-height:2;">
+            <li><strong>Logo mark:</strong> a <code style="background:#fee2e2;padding:1px 5px;border-radius:3px;">28×28px gold (#755b00) rounded square</code> containing the <code>health_and_safety</code> Material Symbol in white</li>
+            <li><strong>Wordmark:</strong> plain text "Redemption Health" — <code style="background:#fee2e2;padding:1px 5px;border-radius:3px;">text-white font-headline font-bold text-sm</code></li>
+          </ul>
+          <br/>If a proper white/reversed SVG logo is created in future, it can replace this — but only after passing WCAG AA contrast (4.5:1 minimum) on the navy background.
+        </div>
+      </div>
+    </div>
+
+    <div class="code-label">Top bar — exact implementation</div>
+    <pre>&lt;header class="fixed top-0 left-0 right-0 h-14 bg-rh-navy flex items-center
+               justify-between px-6 z-40"&gt;
+  &lt;!-- Left: logo + breadcrumb --&gt;
+  &lt;div class="flex items-center gap-4"&gt;
+    &lt;div class="flex items-center gap-2.5"&gt;
+
+      &lt;!-- ✓ CORRECT: gold square + white icon. Visible on navy background.
+           ✗ WRONG:  the existing dark navy RH logo asset — invisible on navy. --&gt;
+      &lt;div class="w-7 h-7 bg-rh-gold rounded flex items-center justify-center flex-shrink-0"&gt;
+        &lt;span class="material-symbols-outlined text-white" style="font-size:15px;"&gt;health_and_safety&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;!-- ✓ CORRECT: white text. ✗ WRONG: dark text or the existing logo image. --&gt;
+      &lt;span class="text-white font-headline font-bold text-sm"&gt;Redemption Health&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class="flex items-center gap-2 text-xs ml-2"&gt;
+      &lt;span class="text-white/30"&gt;/&lt;/span&gt;
+      &lt;a href="#" class="text-white/50 hover:text-white transition-colors"&gt;Request For Proposal&lt;/a&gt;
+      &lt;span class="text-white/30"&gt;/&lt;/span&gt;
+      &lt;span class="text-white font-medium"&gt;[Page Name]&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;!-- Right: notifications + help + avatar --&gt;
+  &lt;div class="flex items-center gap-1"&gt;
+    &lt;button class="relative p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-full"&gt;
+      &lt;span class="material-symbols-outlined" style="font-size:20px;"&gt;notifications&lt;/span&gt;
+      &lt;span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rh-gold rounded-full"&gt;&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-full"&gt;
+      &lt;span class="material-symbols-outlined" style="font-size:20px;"&gt;help_outline&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;div class="ml-2 w-7 h-7 rounded-full bg-rh-gold-light flex items-center
+               justify-center text-rh-navy font-bold text-xs"&gt;BT&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;
+
+&lt;!-- RULES:
+  ✓ full-width — no left offset
+  ✓ breadcrumb only — no nav links, no search
+  ✓ always bg-rh-navy — never white, never grey
+  ✓ logo mark = gold square + white icon — NEVER the dark navy logo asset
+  ✓ wordmark = text-white — NEVER dark text on the navy bar --&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ STEP PROGRESS BAR ═══ -->
+  <section class="section" id="stepprogress">
+    <h2 class="section-title">Step Progress Bar <span class="new-badge">New in v1.1</span></h2>
+    <p class="section-desc">The wizard step navigator lives inside a white card at the top of the page content area — not in a sidebar. It shows the four wizard steps as numbered circles connected by horizontal lines. The active step glows gold. Completed steps are navy with a checkmark.</p>
+
+    <!-- Live demo: default state (step 1 active) -->
+    <div class="demo-box">
+      <div class="demo-label">Step 1 active — File Upload sub-step in progress</div>
+      <div style="background:white;border-radius:12px;padding:20px 24px;">
+        <div style="display:flex;align-items:flex-start;">
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:90px;">
+            <div class="step-dot active"><span class="material-symbols-outlined fill-icon" style="font-size:15px;display:none;"></span><span>1</span></div>
+            <div class="step-label-ds active">Group Census</div>
+          </div>
+          <div class="step-connector"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:110px;">
+            <div class="step-dot pending"><span>2</span></div>
+            <div class="step-label-ds pending">Current Coverage</div>
+          </div>
+          <div class="step-connector"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:120px;">
+            <div class="step-dot pending"><span>3</span></div>
+            <div class="step-label-ds pending">Current Plan Design</div>
+          </div>
+          <div class="step-connector"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+            <div class="step-dot pending"><span>4</span></div>
+            <div class="step-label-ds pending">Quote Request</div>
+          </div>
+        </div>
+        <!-- Sub-steps -->
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e5e8ed;display:flex;align-items:center;margin-left:8px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#755b00;box-shadow:0 0 0 3px rgba(117,91,0,0.15);"></div>
+            <span style="font-size:11px;font-weight:600;color:#755b00;">File Upload</span>
+          </div>
+          <div style="width:32px;height:1px;background:#dfe3e8;margin:0 12px;"></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#c5c6ce;"></div>
+            <span style="font-size:11px;font-weight:400;color:#45474e;">Mapping &amp; Validation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live demo: step 2 active, step 1 complete -->
+    <div class="demo-box">
+      <div class="demo-label">Step 1 completed, Step 2 active</div>
+      <div style="background:white;border-radius:12px;padding:20px 24px;">
+        <div style="display:flex;align-items:flex-start;">
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:90px;">
+            <div class="step-dot done">
+              <span class="material-symbols-outlined fill-icon" style="font-size:15px;">check</span>
+            </div>
+            <div class="step-label-ds done">Group Census</div>
+          </div>
+          <div class="step-connector done"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:110px;">
+            <div class="step-dot active"><span>2</span></div>
+            <div class="step-label-ds active">Current Coverage</div>
+          </div>
+          <div class="step-connector"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:120px;">
+            <div class="step-dot pending"><span>3</span></div>
+            <div class="step-label-ds pending">Current Plan Design</div>
+          </div>
+          <div class="step-connector"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:100px;">
+            <div class="step-dot pending"><span>4</span></div>
+            <div class="step-label-ds pending">Quote Request</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-label" style="margin-top:8px;">Step progress bar — HTML structure</div>
+    <pre>&lt;!-- Wrap in a surface-white card with card-shadow --&gt;
+&lt;div class="bg-surface-white rounded-xl card-shadow mb-6 px-6 py-5"&gt;
+
+  &lt;!-- Main steps row --&gt;
+  &lt;div class="flex items-start"&gt;
+
+    &lt;!-- Step item (repeat for each step) --&gt;
+    &lt;div class="flex flex-col items-center" style="min-width:90px;"&gt;
+      &lt;!-- Dot: add class 'done', 'active', or 'pending' --&gt;
+      &lt;div class="step-dot active"&gt;
+        &lt;!-- done: show check icon; active/pending: show number --&gt;
+        &lt;span class="material-symbols-outlined fill-icon" style="font-size:15px;"&gt;check&lt;/span&gt;
+        &lt;span&gt;1&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class="step-label active"&gt;Group Census&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- Connector between steps: add 'done' class when left step is complete --&gt;
+    &lt;div class="step-connector done"&gt;&lt;/div&gt;
+
+    &lt;!-- ... more step items ... --&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Sub-steps row (only for Step 1 — hidden on other steps) --&gt;
+  &lt;div class="mt-3 pt-3 border-t border-surface-high flex items-center gap-0 ml-3"&gt;
+    &lt;div class="flex items-center gap-2"&gt;
+      &lt;!-- substep dot: bg-green-500 (done), bg-rh-gold with ring (active), bg-outline-var (pending) --&gt;
+      &lt;div class="w-2 h-2 rounded-full" style="background:#755b00;box-shadow:0 0 0 3px rgba(117,91,0,0.15);"&gt;&lt;/div&gt;
+      &lt;span class="text-[11px] font-semibold text-rh-gold"&gt;File Upload&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;!-- connector: add 'done' class when left sub-step complete --&gt;
+    &lt;div class="w-8 h-px bg-outline-var mx-3"&gt;&lt;/div&gt;
+    &lt;div class="flex items-center gap-2"&gt;
+      &lt;div class="w-2 h-2 rounded-full bg-outline-var"&gt;&lt;/div&gt;
+      &lt;span class="text-[11px] font-medium text-on-surface-var"&gt;Mapping &amp; Validation&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;</pre>
+
+    <div class="code-label" style="margin-top:8px;">CSS classes for step states</div>
+    <pre>/* Step dot states */
+.step-dot.done    { background:#0f1f3d; color:white; }          /* completed */
+.step-dot.active  { background:#755b00; color:white;             /* current */
+                    box-shadow:0 0 0 4px rgba(117,91,0,0.15); }
+.step-dot.pending { background:white; color:#75777e;             /* upcoming */
+                    border:2px solid #c5c6ce; }
+
+/* Step label states */
+.step-label.done    { color:#0f1f3d; font-weight:600; }
+.step-label.active  { color:#755b00; font-weight:700; }
+.step-label.pending { color:#75777e; font-weight:400; }
+
+/* Connector states */
+.step-connector      { flex:1; height:2px; background:#dfe3e8; top:-14px; position:relative; margin:0 4px; }
+.step-connector.done { background:#0f1f3d; }
+
+/* Sub-step dot states */
+/* done:    background:#22c55e */
+/* active:  background:#755b00; box-shadow:0 0 0 3px rgba(117,91,0,0.15) */
+/* pending: background:#c5c6ce */</pre>
+
+    <p style="font-size:13px;color:#45474e;margin-top:16px;">The four canonical step names and their order — never change these:</p>
+    <pre>Step 1: "Group Census"         Step 2: "Current Coverage"
+Step 3: "Current Plan Design"  Step 4: "Quote Request"</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ BUTTONS ═══ -->
+  <section class="section" id="buttons">
+    <h2 class="section-title">Buttons</h2>
+    <p class="section-desc">Six button variants. Use the correct one for the context — don't use Primary for secondary actions.</p>
+
+    <div class="demo-box">
+      <div class="demo-label">Button Variants — live examples</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <button style="background:#0f1f3d;color:white;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;"><span class="material-symbols-outlined" style="font-size:17px;">arrow_forward</span>Continue</button>
+        <button style="background:#755b00;color:white;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;"><span class="material-symbols-outlined" style="font-size:17px;">check</span>Apply &amp; Continue</button>
+        <button style="background:transparent;color:#45474e;font-family:'Inter',sans-serif;font-weight:500;font-size:14px;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined" style="font-size:17px;">arrow_back</span>Back</button>
+        <button style="background:#166534;color:white;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;">Create Client</button>
+        <button style="background:transparent;color:#45474e;font-family:'Inter',sans-serif;font-weight:500;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #c5c6ce;cursor:pointer;">Cancel</button>
+        <button style="background:#ba1a1a;color:white;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;">Deactivate</button>
+      </div>
+    </div>
+
+    <pre style="margin-top:16px;">/* Primary — main CTA (navy) */
+class="flex items-center gap-2 px-6 py-2.5 bg-rh-navy text-white text-sm
+       font-semibold rounded-lg hover:bg-rh-deep transition-colors shadow-sm"
+
+/* Gold Confirm — apply / confirm actions */
+class="flex items-center gap-2 px-6 py-2.5 bg-rh-gold text-white text-sm
+       font-semibold rounded-lg hover:bg-rh-gold/90 transition-colors"
+
+/* Ghost — back / cancel / secondary */
+class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-on-surface-var
+       hover:text-rh-navy hover:bg-surface-low rounded-lg transition-colors"
+
+/* Positive — create / save in slide-overs */
+class="px-6 py-2.5 bg-green-600 text-white text-sm font-semibold
+       rounded-lg hover:bg-green-700 transition-colors"
+
+/* Outline — secondary non-destructive */
+class="px-5 py-2.5 border border-outline-var text-sm font-medium text-on-surface-var
+       rounded-lg hover:bg-surface-low transition-colors"
+
+/* Danger — destructive actions */
+class="px-6 py-2.5 bg-error text-white text-sm font-semibold
+       rounded-lg hover:opacity-90 transition-colors"</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ FORMS ═══ -->
+  <section class="section" id="forms">
+    <h2 class="section-title">Form Inputs</h2>
+    <p class="section-desc">All form inputs share a consistent base style. Focus states use a gold ring — never blue. Read-only fields use <code>surface-highest</code> background.</p>
+
+    <div class="demo-box">
+      <div class="demo-label">Input states — live</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Default</label>
+          <input type="text" value="City of Hendersonville" style="width:100%;height:40px;padding:0 12px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;color:#181c20;"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Focus (gold ring)</label>
+          <input type="text" value="City of Hendersonville" style="width:100%;height:40px;padding:0 12px;background:#f1f4f9;border:1px solid #755b00;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;color:#181c20;box-shadow:0 0 0 2px rgba(117,91,0,0.22);outline:none;"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Error</label>
+          <input type="text" value="" placeholder="Required field" style="width:100%;height:40px;padding:0 12px;background:#fff1f1;border:1px solid #f87171;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;"/>
+          <p style="font-size:11px;color:#ba1a1a;margin:4px 0 0;">This field is required</p>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Read-only (auto-filled)</label>
+          <input type="text" value="Mac Consulting Group" readonly style="width:100%;height:40px;padding:0 12px;background:#dfe3e8;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;color:#45474e;cursor:not-allowed;"/>
+          <p style="font-size:11px;color:#75777e;margin:4px 0 0;">Auto-filled</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-label" style="margin-top:20px;">Tailwind classes</div>
+    <pre>/* Standard input */
+class="w-full h-10 px-3 bg-surface-low border border-outline-var rounded-lg
+       text-sm focus:border-rh-gold focus:ring-2 focus:ring-rh-gold/20 focus:outline-none"
+
+/* Label pattern */
+&lt;label class="block text-[11px] font-semibold text-on-surface-var uppercase tracking-wide mb-1.5"&gt;
+  Field Name &lt;span class="text-error"&gt;*&lt;/span&gt;
+&lt;/label&gt;
+
+/* Select (custom chevron) */
+&lt;div class="relative"&gt;
+  &lt;select class="w-full h-10 pl-3 pr-8 bg-surface-low border border-outline-var
+                 rounded-lg text-sm appearance-none focus:border-rh-gold"&gt;&lt;/select&gt;
+  &lt;span class="absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined
+               text-outline pointer-events-none" style="font-size:16px;"&gt;expand_more&lt;/span&gt;
+&lt;/div&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ CARDS ═══ -->
+  <section class="section" id="cards">
+    <h2 class="section-title">Cards &amp; Sections</h2>
+    <p class="section-desc">All content is grouped into section cards with a consistent header row. Never use raw div backgrounds without the <code>card-shadow</code> class.</p>
+
+    <div class="demo-box" style="padding:0;overflow:hidden;">
+      <div class="demo-label" style="padding:16px 20px 0;">Live example</div>
+      <div style="background:white;border-radius:12px;box-shadow:0 2px 8px rgba(15,31,61,0.07);overflow:hidden;margin:12px;">
+        <div style="padding:14px 20px;border-bottom:1px solid #e5e8ed;display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined" style="color:#0f1f3d;font-size:17px;">corporate_fare</span>
+          <span style="font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;color:#0f1f3d;">Client Information</span>
+          <span style="margin-left:auto;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#45474e;background:#e5e8ed;padding:2px 8px;border-radius:4px;">Optional badge</span>
+        </div>
+        <div style="padding:16px 20px;">
+          <p style="font-size:13px;color:#45474e;margin:0;">Card content here — form fields, data, etc.</p>
+        </div>
+      </div>
+    </div>
+
+    <pre style="margin-top:8px;">&lt;div class="bg-surface-white rounded-xl card-shadow mb-4 overflow-hidden"&gt;
+  &lt;div class="px-5 py-3.5 border-b border-surface-high flex items-center gap-2"&gt;
+    &lt;span class="material-symbols-outlined text-rh-navy" style="font-size:17px;"&gt;corporate_fare&lt;/span&gt;
+    &lt;h2 class="font-headline font-semibold text-sm text-rh-navy"&gt;Section Title&lt;/h2&gt;
+    &lt;!-- optional right-side badge --&gt;
+    &lt;span class="ml-auto text-[10px] font-semibold text-on-surface-var bg-surface-high px-2 py-0.5 rounded"&gt;
+      Badge
+    &lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="px-5 py-4"&gt;
+    &lt;!-- content --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ BANNERS ═══ -->
+  <section class="section" id="banners">
+    <h2 class="section-title">Banners &amp; Alerts</h2>
+    <p class="section-desc">Four semantic banner types. Each has a specific use case — do not use warning color for info messages.</p>
+
+    <div class="demo-box">
+      <div class="demo-label">Banner variants — live</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:14px 16px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;display:flex;align-items:flex-start;gap:10px;"><span class="material-symbols-outlined fill-icon" style="color:#166534;font-size:18px;flex-shrink:0;margin-top:1px;">check_circle</span><div><p style="font-weight:600;font-size:13px;color:#166534;margin:0 0 2px;">Column mapping verified</p><p style="font-size:12px;color:#14532d;margin:0;">6 fields mapped with high confidence · 1 field needs attention</p></div></div>
+        <div style="padding:14px 16px;background:#fffbeb;border:1px solid #fbbf24;border-radius:10px;display:flex;align-items:flex-start;gap:10px;"><span class="material-symbols-outlined fill-icon" style="color:#d97706;font-size:18px;flex-shrink:0;margin-top:1px;">warning</span><div><p style="font-weight:600;font-size:13px;color:#92400e;margin:0 0 2px;">Column Mapping Verification Required</p><p style="font-size:12px;color:#78350f;margin:0;">Review the mapping to ensure accuracy before proceeding.</p></div></div>
+        <div style="padding:12px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;display:flex;align-items:flex-start;gap:10px;"><span class="material-symbols-outlined fill-icon" style="color:#2563eb;font-size:15px;flex-shrink:0;margin-top:1px;">info</span><p style="font-size:12px;color:#1e40af;margin:0;">Preview all census records. Click the pencil icon to make inline changes.</p></div>
+        <div style="padding:14px 16px;background:#fff5f5;border:1px solid #fca5a5;border-radius:10px;display:flex;align-items:flex-start;gap:10px;"><span class="material-symbols-outlined fill-icon" style="color:#ba1a1a;font-size:18px;flex-shrink:0;margin-top:1px;">error</span><div><p style="font-weight:600;font-size:13px;color:#991b1b;margin:0 0 2px;">Critical validation errors found</p><p style="font-size:12px;color:#7f1d1d;margin:0;">3 records have missing required fields. Fix before continuing.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TABLES ═══ -->
+  <section class="section" id="tables">
+    <h2 class="section-title">Tables &amp; Data Grids <span class="new-badge">Live example added in v1.1</span></h2>
+    <p class="section-desc">All data grids use this pattern. Header row is <code>surface-low</code> with 10px uppercase labels. Rows alternate on hover only. Error rows have red tint.</p>
+
+    <!-- Live rendered table -->
+    <div class="demo-box" style="padding:0;overflow:hidden;">
+      <div class="demo-label" style="padding:16px 20px 0;">Live example — census data grid</div>
+      <div style="background:white;border-radius:12px;box-shadow:0 2px 8px rgba(15,31,61,0.07);overflow:hidden;margin:12px;">
+        <!-- Controls bar -->
+        <div style="padding:12px 20px;border-bottom:1px solid rgba(197,198,206,0.3);display:flex;align-items:center;justify-content:space-between;background:white;">
+          <span style="font-size:12px;color:#45474e;"><strong style="color:#0f1f3d;">356</strong> records · <strong style="color:#ba1a1a;">98</strong> with issues</span>
+          <span style="font-size:11px;font-weight:600;color:#45474e;background:#e5e8ed;padding:3px 10px;border-radius:100px;cursor:pointer;">Show errors only</span>
+        </div>
+        <!-- Table -->
+        <div style="overflow-x:auto;">
+          <table style="width:100%;text-align:left;border-collapse:collapse;min-width:600px;">
+            <thead>
+              <tr style="background:#f1f4f9;border-bottom:1px solid rgba(197,198,206,0.3);">
+                <th style="padding:10px 12px;font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">First Name *</th>
+                <th style="padding:10px 12px;font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">Last Name *</th>
+                <th style="padding:10px 12px;font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">Birth Date *</th>
+                <th style="padding:10px 12px;font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">Gender *</th>
+                <th style="padding:10px 12px;font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">ZIP *</th>
+                <th style="padding:10px 12px;font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">Dependent Type *</th>
+                <th style="padding:10px 12px;width:32px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Valid row -->
+              <tr style="border-bottom:1px solid rgba(197,198,206,0.15);" onmouseover="this.style.background='rgba(241,244,249,0.4)'" onmouseout="this.style.background=''">
+                <td style="padding:10px 12px;font-size:12px;font-weight:500;color:#181c20;">JOSEPHINE</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">THOMPSON</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">7/4/1989</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">Female</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">27703</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">Insured</td>
+                <td style="padding:10px 12px;"></td>
+              </tr>
+              <!-- Error row — missing zip -->
+              <tr style="background:#fff8f8;border-top:1px solid #fecaca;border-bottom:1px solid #fecaca;">
+                <td style="padding:10px 12px;font-size:12px;font-weight:500;color:#181c20;">ALLIENE</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">HICKS</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">6/8/2016</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">Female</td>
+                <!-- Error cell -->
+                <td style="padding:6px 12px;">
+                  <input type="text" placeholder="Click to edit" style="border:1px solid #f87171;border-radius:4px;padding:4px 8px;font-size:11px;width:72px;background:#fff1f1;color:#ba1a1a;font-family:'Inter',sans-serif;"/>
+                </td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">Child</td>
+                <td style="padding:10px 12px;"><span class="material-symbols-outlined" style="font-size:14px;color:#ba1a1a;" class="fill-icon">error</span></td>
+              </tr>
+              <!-- Valid row -->
+              <tr style="border-bottom:1px solid rgba(197,198,206,0.15);" onmouseover="this.style.background='rgba(241,244,249,0.4)'" onmouseout="this.style.background=''">
+                <td style="padding:10px 12px;font-size:12px;font-weight:500;color:#181c20;">CARRIE</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">DELLINGER</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">8/26/1961</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">Female</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">27312</td>
+                <td style="padding:10px 12px;font-size:12px;color:#181c20;">Insured</td>
+                <td style="padding:10px 12px;"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination footer -->
+        <div style="padding:10px 20px;border-top:1px solid rgba(197,198,206,0.3);display:flex;align-items:center;justify-content:space-between;background:#f1f4f9;">
+          <span style="font-size:10px;font-weight:700;color:#45474e;text-transform:uppercase;letter-spacing:0.06em;">Showing 3 of 356 · Page 1 of 119</span>
+          <div style="display:flex;gap:4px;">
+            <button style="padding:4px;border:1px solid #c5c6ce;border-radius:4px;background:white;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:13px;">chevron_left</span></button>
+            <button style="padding:4px;border:1px solid #c5c6ce;border-radius:4px;background:white;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:13px;">chevron_right</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-label" style="margin-top:8px;">Table structure</div>
+    <pre>&lt;div class="bg-surface-white rounded-xl card-shadow overflow-hidden"&gt;
+  &lt;div class="overflow-x-auto"&gt;
+    &lt;table class="w-full text-left border-collapse"&gt;
+      &lt;thead&gt;
+        &lt;tr class="bg-surface-low border-b border-outline-var/30"&gt;
+          &lt;th class="px-4 py-2.5 text-[10px] font-bold text-on-surface-var uppercase tracking-wider"&gt;
+            Column *
+          &lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody class="divide-y divide-outline-var/15"&gt;
+        &lt;!-- Valid row --&gt;
+        &lt;tr class="hover:bg-surface-low/30 transition-colors group"&gt;
+          &lt;td class="px-4 py-2.5 text-xs text-on-surface"&gt;Cell value&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;!-- Error row --&gt;
+        &lt;tr class="bg-red-50/50 border-t border-red-100 border-b border-red-100"&gt;
+          &lt;td class="px-4 py-2"&gt;
+            &lt;input class="border border-red-300 rounded px-2 py-1 text-xs bg-red-50 text-red-700"/&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+  &lt;!-- Pagination footer --&gt;
+  &lt;div class="px-5 py-2.5 border-t border-outline-var/30 flex items-center justify-between
+              text-[10px] font-bold text-on-surface-var uppercase bg-surface-low"&gt;
+    &lt;span&gt;Showing X of Y records · Page N of N&lt;/span&gt;
+    &lt;div class="flex items-center gap-1"&gt;
+      &lt;button class="p-1 border border-outline-var rounded hover:bg-surface-container"&gt;
+        &lt;span class="material-symbols-outlined" style="font-size:13px;"&gt;chevron_left&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;button class="p-1 border border-outline-var rounded hover:bg-surface-container"&gt;
+        &lt;span class="material-symbols-outlined" style="font-size:13px;"&gt;chevron_right&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ BADGES ═══ -->
+  <section class="section" id="badges">
+    <h2 class="section-title">Badges &amp; Status Tags</h2>
+    <p class="section-desc">Always use the <code>rounded-full</code> pill shape. Never use square badges.</p>
+    <div class="demo-box">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span style="display:inline-flex;align-items:center;gap:4px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;border:1px solid #86efac;"><span class="material-symbols-outlined fill-icon" style="font-size:11px;">check_circle</span>File ready</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;border:1px solid #fcd34d;"><span class="material-symbols-outlined fill-icon" style="font-size:11px;">warning</span>Needs Review</span>
+        <span style="background:#fed977;color:#755b00;font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px;">76 Records</span>
+        <span style="background:#ebeef3;color:#45474e;font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px;">Optional</span>
+        <span style="background:#ffdad6;color:#991b1b;font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px;">Required</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;background:#ffdad6;color:#ba1a1a;font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;border:1px solid #fca5a5;"><span class="material-symbols-outlined fill-icon" style="font-size:11px;">error</span>98 Errors</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px;"><span class="material-symbols-outlined fill-icon" style="font-size:10px;">circle</span>Auto</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ SLIDE-OVERS ═══ -->
+  <section class="section" id="slideovr">
+    <h2 class="section-title">Slide-Over Panels <span class="new-badge">Live example added in v1.1</span></h2>
+    <p class="section-desc">Slide-overs replace modals for all creation and editing flows. They slide in from the right with a semi-transparent overlay. The header is always dark navy. Width is 480px.</p>
+
+    <!-- Live demo trigger -->
+    <div class="demo-box">
+      <div class="demo-label">Live example — click to open</div>
+      <button onclick="openDemoSlideOver()" style="background:#0f1f3d;color:white;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="font-size:17px;">add</span>Add Client (opens slide-over)
+      </button>
+    </div>
+
+    <!-- Overlay -->
+    <div id="demo-overlay" class="overlay-demo" style="position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:9998;" onclick="closeDemoSlideOver()"></div>
+
+    <!-- Slide-over -->
+    <div id="demo-slideover" class="slide-over-demo" style="position:fixed;top:0;right:0;height:100%;width:480px;background:white;z-index:9999;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(15,31,61,0.10),0 0 1px rgba(15,31,61,0.06);">
+      <!-- Header: always navy -->
+      <div style="background:#0f1f3d;padding:16px 24px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h3 style="color:white;font-family:'Manrope',sans-serif;font-weight:700;font-size:16px;margin:0;">Add New Client</h3>
+          <p style="color:rgba(255,255,255,0.45);font-size:12px;margin:4px 0 0;">Create a new client record</p>
+        </div>
+        <button onclick="closeDemoSlideOver()" style="background:transparent;border:none;color:rgba(255,255,255,0.4);cursor:pointer;padding:6px;border-radius:6px;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
+          <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+        </button>
+      </div>
+      <!-- Scrollable body -->
+      <div style="flex:1;overflow-y:auto;padding:20px 24px;">
+        <div style="font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;color:#0f1f3d;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:15px;">business</span>General
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:5px;">Client Name *</label>
+            <input type="text" placeholder="Client Name" style="width:100%;height:36px;padding:0 10px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:#181c20;box-sizing:border-box;"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:5px;">EIN / TIN</label>
+            <input type="text" placeholder="Optional" style="width:100%;height:36px;padding:0 10px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:#181c20;box-sizing:border-box;"/>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:5px;">Brokerage Agency</label>
+          <input type="text" value="Mac Consulting Group" readonly style="width:100%;height:36px;padding:0 10px;background:#dfe3e8;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:#45474e;cursor:not-allowed;box-sizing:border-box;"/>
+          <p style="font-size:10px;color:#75777e;margin:3px 0 0;">Auto-filled · Read-only</p>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:5px;">NAICS Code *</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" placeholder="Search NAICS via Lookup" style="flex:1;height:36px;padding:0 10px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;box-sizing:border-box;"/>
+            <button style="height:36px;padding:0 12px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;">
+              <span class="material-symbols-outlined" style="font-size:13px;">search</span>Lookup
+            </button>
+          </div>
+        </div>
+        <div style="border-top:1px solid #ebeef3;margin:16px 0;"></div>
+        <div style="font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;color:#0f1f3d;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:15px;">person</span>Primary Contact <span style="font-size:11px;font-weight:400;color:#75777e;margin-left:4px;">Optional</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div><label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:5px;">Name</label><input type="text" placeholder="Full Name" style="width:100%;height:36px;padding:0 10px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;box-sizing:border-box;"/></div>
+          <div><label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:5px;">Email</label><input type="email" placeholder="email@example.com" style="width:100%;height:36px;padding:0 10px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;box-sizing:border-box;"/></div>
+        </div>
+      </div>
+      <!-- Footer: always surface-low -->
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid #e5e8ed;background:#f1f4f9;">
+        <button onclick="closeDemoSlideOver()" style="padding:10px 20px;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:#45474e;background:transparent;cursor:pointer;">Cancel</button>
+        <button style="padding:10px 20px;background:#166534;color:white;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">Create Client</button>
+      </div>
+    </div>
+
+    <div class="code-label" style="margin-top:24px;">Slide-over HTML structure</div>
+    <pre>&lt;!-- Overlay --&gt;
+&lt;div id="overlay" onclick="closeSlideOver()"
+     style="position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:50;
+            opacity:0;pointer-events:none;transition:opacity 0.3s;"&gt;&lt;/div&gt;
+
+&lt;!-- Panel --&gt;
+&lt;div id="slide-over"
+     style="position:fixed;top:0;right:0;height:100%;width:480px;background:white;
+            z-index:51;display:flex;flex-direction:column;
+            box-shadow:0 8px 24px rgba(15,31,61,0.10);
+            transform:translateX(100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);"&gt;
+
+  &lt;!-- Header: always rh-navy --&gt;
+  &lt;div style="background:#0f1f3d;padding:16px 24px;..."&gt;
+    &lt;h3 class="font-headline font-bold text-white"&gt;Panel Title&lt;/h3&gt;
+    &lt;p class="text-white/50 text-xs"&gt;Subtitle&lt;/p&gt;
+    &lt;button onclick="closeSlideOver()" ...&gt;× close&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Scrollable body --&gt;
+  &lt;div style="flex:1;overflow-y:auto;padding:20px 24px;"&gt;
+    &lt;!-- form fields --&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Footer: always surface-low --&gt;
+  &lt;div style="display:flex;justify-content:flex-end;gap:12px;
+              padding:16px 24px;border-top:1px solid #e5e8ed;background:#f1f4f9;"&gt;
+    &lt;button onclick="closeSlideOver()"&gt;Cancel&lt;/button&gt;
+    &lt;button style="background:#166534;"&gt;Create Client&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+function openSlideOver() {
+  document.getElementById('slide-over').style.transform = 'translateX(0)';
+  document.getElementById('overlay').style.opacity = '1';
+  document.getElementById('overlay').style.pointerEvents = 'all';
+}
+function closeSlideOver() {
+  document.getElementById('slide-over').style.transform = 'translateX(100%)';
+  document.getElementById('overlay').style.opacity = '0';
+  document.getElementById('overlay').style.pointerEvents = 'none';
+}
+&lt;/script&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ STICKY FOOTER ═══ -->
+  <section class="section" id="footer">
+    <h2 class="section-title">Sticky Footer</h2>
+    <p class="section-desc">Every wizard step has a sticky footer. <strong>Full viewport width — no offset.</strong> Back + Save Draft on left. Next step label + Continue CTA on right.</p>
+
+    <div class="demo-box" style="padding:0;overflow:hidden;">
+      <div class="demo-label" style="padding:16px 20px 0;">Live example</div>
+      <div style="background:rgba(255,255,255,0.92);border-top:1px solid rgba(197,198,206,0.5);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 -4px 16px rgba(15,31,61,0.06);margin-top:12px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:transparent;border:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:#45474e;cursor:pointer;border-radius:8px;">
+            <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>Back: RFP List
+          </button>
+          <div style="width:1px;height:20px;background:#c5c6ce;"></div>
+          <button style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:transparent;border:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:#45474e;cursor:pointer;border-radius:8px;">
+            <span class="material-symbols-outlined" style="font-size:16px;">save</span>Save Draft
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="text-align:right;">
+            <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin:0;">Next Step</p>
+            <p style="font-size:14px;font-weight:600;color:#0f1f3d;margin:0;">Current Coverage</p>
+          </div>
+          <button style="display:flex;align-items:center;gap:6px;padding:10px 22px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">
+            Continue <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <pre style="margin-top:12px;">&lt;footer class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md
+               border-t border-outline-var/50 footer-shadow z-30"&gt;
+  &lt;div class="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between"&gt;
+    &lt;!-- Left: Back + Save Draft --&gt;
+    &lt;div class="flex items-center gap-2"&gt;
+      &lt;button class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-on-surface-var
+                     hover:text-rh-navy hover:bg-surface-low rounded-lg transition-colors"&gt;
+        &lt;span class="material-symbols-outlined" style="font-size:16px;"&gt;arrow_back&lt;/span&gt;Back: RFP List
+      &lt;/button&gt;
+      &lt;div class="w-px h-5 bg-outline-var"&gt;&lt;/div&gt;
+      &lt;button class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-on-surface-var
+                     hover:text-rh-navy hover:bg-surface-low rounded-lg transition-colors"&gt;
+        &lt;span class="material-symbols-outlined" style="font-size:16px;"&gt;save&lt;/span&gt;Save Draft
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;!-- Right: Next step label + CTA --&gt;
+    &lt;div class="flex items-center gap-4"&gt;
+      &lt;div class="text-right"&gt;
+        &lt;p class="text-[10px] font-bold text-on-surface-var uppercase tracking-wide"&gt;Next Step&lt;/p&gt;
+        &lt;p class="text-sm font-semibold text-rh-navy"&gt;Current Coverage&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;button class="flex items-center gap-2 px-6 py-2.5 bg-rh-navy text-white text-sm
+                     font-semibold rounded-lg hover:bg-rh-deep transition-colors"&gt;
+        Continue &lt;span class="material-symbols-outlined" style="font-size:16px;"&gt;arrow_forward&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/footer&gt;
+
+&lt;!-- IMPORTANT:
+  ✓ left-0 right-0 — full width, NO left-64 offset
+  ✓ max-w-3xl mx-auto inside — aligns with wizard content width
+  ✓ Step 4 variant: replace next-step block with PEPM summary + Submit CTA --&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ RULES ═══ -->
+  <section class="section" id="rules">
+    <h2 class="section-title">Implementation Rules <span class="changed-badge">↻ Updated in v1.1</span></h2>
+    <p class="section-desc">Non-negotiable rules for every developer on every PR touching the frontend.</p>
+
+    <div style="background:white;border:1px solid #e5e8ed;border-radius:12px;padding:8px 0;">
+      <div class="rule-row"><div class="rule-num">1</div><div class="rule-text"><strong>Always use the canonical Tailwind config.</strong> Never override colors with raw hex in component classes. If a color isn't in the config, add it to the config first.</div></div>
+      <div class="rule-row"><div class="rule-num">2</div><div class="rule-text"><strong>There is no sidebar in the RH platform.</strong> Do not add <code>ml-64</code>, <code>left-64</code>, or any sidebar offset to any page or footer. The top bar and sticky footer are both full-width.</div></div>
+      <div class="rule-row"><div class="rule-num">3</div><div class="rule-text"><strong>Top bar is always full-width dark navy (#0f1f3d). The existing dark RH logo asset is invisible on this background — confirmed production bug.</strong> Always use the gold square icon box + white "Redemption Health" wordmark as shown in the App Shell section. The nav links visible in the current top bar (Request For Proposal / Clients / Implementation / Assigned RFPs etc.) must be removed — breadcrumb + notifications + help + avatar only.</div></div>
+      <div class="rule-row"><div class="rule-num">4</div><div class="rule-text"><strong>The wizard step navigator is a progress bar inside the page content</strong> — not a sidebar, not tabs at the top of the viewport. It lives in a white card, <code>max-w-3xl mx-auto</code>, above the page heading.</div></div>
+      <div class="rule-row"><div class="rule-num">5</div><div class="rule-text"><strong>App name is always "Redemption Health".</strong> Search for "BrokerFlow", "QuoteArchitect", "Stop-Loss Pro" before merging any UI work and remove any occurrences.</div></div>
+      <div class="rule-row"><div class="rule-num">6</div><div class="rule-text"><strong>Inputs always use <code>focus:border-rh-gold</code> and <code>focus:ring-rh-gold/20</code></strong> — never blue focus rings, never the default browser outline.</div></div>
+      <div class="rule-row"><div class="rule-num">7</div><div class="rule-text"><strong>All icons are Material Symbols Outlined.</strong> Never mix in Hero Icons, Font Awesome, or any other set. Body icon size: <code>font-size:18px</code>. Button icon size: <code>font-size:17px</code>. Micro-label icon size: <code>font-size:13px</code>.</div></div>
+      <div class="rule-row"><div class="rule-num">8</div><div class="rule-text"><strong>Use <code>.fill-icon</code> only for active/selected/confirmed states</strong> — not for decoration. The outlined vs filled distinction is part of the visual language.</div></div>
+      <div class="rule-row"><div class="rule-num">9</div><div class="rule-text"><strong>No gradient backgrounds on cards or sections.</strong> Cards are always flat <code>surface-white</code> or <code>surface-low</code>. Gradients are only used for the active sidebar item in the design system doc nav (not in the platform itself).</div></div>
+      <div class="rule-row" style="border-bottom:none;"><div class="rule-num">10</div><div class="rule-text"><strong>Transitions are <code>transition-colors duration-150</code> on interactive elements.</strong> Never <code>transition-all</code>. Durations above 200ms only for slide-overs (300ms) and modals.</div></div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TAILWIND CONFIG ═══ -->
+  <section class="section" id="tailwind">
+    <h2 class="section-title">Tailwind Config</h2>
+    <p class="section-desc">Include this exact block in every page's <code>&lt;head&gt;</code>. When migrating to a build-based Tailwind setup, extract <code>theme.extend</code> into <code>tailwind.config.js</code>.</p>
+
+    <pre>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;
+&lt;script&gt;
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        /* ── Primary ── */
+        "rh-navy":          "#0f1f3d",
+        "rh-deep":          "#00071b",
+        "rh-gold":          "#755b00",
+        "rh-gold-light":    "#fed977",
+        "rh-gold-dim":      "#e6c364",
+        /* ── Surfaces ── */
+        "surface":          "#f7f9fe",
+        "surface-low":      "#f1f4f9",
+        "surface-container":"#ebeef3",
+        "surface-high":     "#e5e8ed",
+        "surface-highest":  "#dfe3e8",
+        "surface-white":    "#ffffff",
+        /* ── Text ── */
+        "on-surface":       "#181c20",
+        "on-surface-var":   "#45474e",
+        "outline":          "#75777e",
+        "outline-var":      "#c5c6ce",
+        /* ── Semantic ── */
+        "error":            "#ba1a1a",
+        "error-container":  "#ffdad6",
+        /* ── Legacy tokens (keep until all screens migrated) ── */
+        "primary":               "#00071b",
+        "primary-container":     "#0f1f3d",
+        "secondary":             "#755b00",
+        "secondary-container":   "#fed977",
+        "on-primary":            "#ffffff",
+        "on-primary-container":  "#7887ab",
+        "on-secondary":          "#ffffff",
+        "on-secondary-container":"#785d00",
+        "background":            "#f7f9fe",
+        "surface-dim":           "#d7dadf",
+        "surface-bright":        "#f7f9fe",
+        "surface-variant":       "#dfe3e8",
+        "on-surface-variant":    "#45474e",
+        "outline-variant":       "#c5c6ce",
+        "primary-fixed":         "#d8e2ff",
+        "primary-fixed-dim":     "#b7c6ed",
+        "secondary-fixed":       "#ffe08f",
+        "secondary-fixed-dim":   "#e6c364",
+        "on-primary-fixed":      "#0a1b39",
+        "on-primary-fixed-variant":"#384667",
+        "on-secondary-fixed":    "#241a00",
+        "on-secondary-fixed-variant":"#584400",
+        "error-container":       "#ffdad6",
+        "on-error":              "#ffffff",
+        "on-error-container":    "#93000a",
+        "inverse-primary":       "#b7c6ed",
+        "surface-container-low": "#f1f4f9",
+        "surface-container-high":"#e5e8ed",
+        "surface-container-highest":"#dfe3e8",
+        "surface-container-lowest":"#ffffff",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body":     ["Inter",   "sans-serif"],
+        "mono":     ["JetBrains Mono", "monospace"],
+      },
+      borderRadius: {
+        "DEFAULT":"0.125rem","sm":"0.25rem","md":"0.375rem",
+        "lg":"0.5rem","xl":"0.75rem","2xl":"1rem","full":"9999px",
+      },
+    }
+  }
+}
+&lt;/script&gt;</pre>
+
+    <div class="code-label" style="margin-top:24px;">Required &lt;head&gt; block for every page</div>
+    <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"/&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"/&gt;
+&lt;title&gt;Redemption Health — [Page Name]&lt;/title&gt;
+
+&lt;!-- Tailwind (paste full tailwind.config immediately after) --&gt;
+&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;
+
+&lt;!-- Fonts --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800
+            &amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/&gt;
+
+&lt;!-- Icons --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:
+            opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/&gt;
+
+&lt;style&gt;
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; }
+  h1,h2,h3,h4,h5 { font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle; line-height: 1;
+  }
+  .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .card-shadow     { box-shadow: 0 2px 8px rgba(15,31,61,0.07), 0 0 1px rgba(15,31,61,0.08); }
+  .elevated-shadow { box-shadow: 0 8px 24px rgba(15,31,61,0.10), 0 0 1px rgba(15,31,61,0.06); }
+  .footer-shadow   { box-shadow: 0 -4px 16px rgba(15,31,61,0.06); }
+  input, select, textarea { font-family: 'Inter', sans-serif; font-size: 14px; }
+  input:focus, select:focus, textarea:focus {
+    outline: none; box-shadow: 0 0 0 2px rgba(117,91,0,0.22);
+  }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dfe3e8; border-radius: 10px; }
+&lt;/style&gt;
+&lt;/head&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ CHECKBOX ═══ -->
+  <section class="section" id="checkbox">
+    <h2 class="section-title">Checkbox</h2>
+    <p class="section-desc">16×16px square. Unchecked: white fill, 1.5px outline-var border. Checked: navy fill, white check icon. Focus: gold ring. Indeterminate: navy fill, white dash. Label always to the right, 8px gap.</p>
+    <div class="demo-box">
+      <div class="demo-label">States</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:1.5px solid #c5c6ce;border-radius:3px;background:white;flex-shrink:0;"></div>
+          Unchecked
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:1.5px solid #0f1f3d;border-radius:3px;background:#0f1f3d;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="color:white;font-size:13px;font-variation-settings:'wght' 700;">check</span>
+          </div>
+          Checked
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:1.5px solid #0f1f3d;border-radius:3px;background:#0f1f3d;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <div style="width:8px;height:2px;background:white;border-radius:1px;"></div>
+          </div>
+          Indeterminate (partial selection)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#c5c6ce;">
+          <div style="width:16px;height:16px;border:1.5px solid #e5e8ed;border-radius:3px;background:#f1f4f9;flex-shrink:0;"></div>
+          Disabled
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:2px solid #755b00;border-radius:3px;background:white;flex-shrink:0;box-shadow:0 0 0 3px rgba(117,91,0,0.2);"></div>
+          Focused (gold ring)
+        </label>
+      </div>
+    </div>
+    <pre>/* Tailwind — use native checkbox + peer pattern */
+&lt;label class="flex items-center gap-2 cursor-pointer"&gt;
+  &lt;input type="checkbox"
+    class="w-4 h-4 rounded-[3px] border-[1.5px] border-outline-var
+           checked:bg-rh-navy checked:border-rh-navy
+           focus:ring-2 focus:ring-rh-gold/20 focus:ring-offset-0
+           cursor-pointer accent-rh-navy"/&gt;
+  &lt;span class="text-sm text-on-surface"&gt;Label&lt;/span&gt;
+&lt;/label&gt;
+
+/* Rules:
+  ✓ checked: bg-rh-navy border-rh-navy (never blue)
+  ✓ focus ring: gold at 20% opacity
+  ✓ indeterminate: handled via JS — element.indeterminate = true
+  ✓ disabled: bg-surface-low border-surface-high text-outline cursor-not-allowed
+  ✓ label always right — never above or below */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ RADIO BUTTON ═══ -->
+  <section class="section" id="radio">
+    <h2 class="section-title">Radio Button</h2>
+    <p class="section-desc">16×16px circle. Unselected: white fill, 1.5px outline-var border. Selected: white fill, navy border, navy inner dot (8px). Focus: gold ring. Group spacing: 12px between options. Always vertical stack unless ≤3 short options.</p>
+    <div class="demo-box">
+      <div class="demo-label">States</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:1.5px solid #c5c6ce;border-radius:50%;background:white;flex-shrink:0;"></div>
+          Unselected
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:2px solid #0f1f3d;border-radius:50%;background:white;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#0f1f3d;"></div>
+          </div>
+          Selected
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#181c20;">
+          <div style="width:16px;height:16px;border:2px solid #755b00;border-radius:50%;background:white;flex-shrink:0;box-shadow:0 0 0 3px rgba(117,91,0,0.2);display:flex;align-items:center;justify-content:center;"></div>
+          Focused
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#c5c6ce;">
+          <div style="width:16px;height:16px;border:1.5px solid #e5e8ed;border-radius:50%;background:#f1f4f9;flex-shrink:0;"></div>
+          Disabled
+        </label>
+      </div>
+    </div>
+    <pre>/* Radio group */
+&lt;fieldset class="space-y-3"&gt;
+  &lt;legend class="text-[11px] font-semibold text-on-surface-var uppercase tracking-wide mb-3"&gt;
+    Funding Type
+  &lt;/legend&gt;
+  &lt;label class="flex items-center gap-2 cursor-pointer"&gt;
+    &lt;input type="radio" name="funding" value="self"
+      class="w-4 h-4 border-[1.5px] border-outline-var
+             checked:border-rh-navy checked:accent-rh-navy
+             focus:ring-2 focus:ring-rh-gold/20 focus:ring-offset-0
+             cursor-pointer"/&gt;
+    &lt;span class="text-sm text-on-surface"&gt;Self Funded&lt;/span&gt;
+  &lt;/label&gt;
+&lt;/fieldset&gt;
+
+/* Rules:
+  ✓ selected: navy border + navy inner dot (accent-rh-navy)
+  ✓ group spacing: space-y-3 (12px)
+  ✓ always use fieldset + legend for semantic grouping
+  ✓ 3 or fewer short options may use flex-row with gap-6 */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TOGGLE ═══ -->
+  <section class="section" id="toggle">
+    <h2 class="section-title">Toggle / Switch</h2>
+    <p class="section-desc">36×20px track. On: rh-gold (#755b00) track, white thumb. Off: surface-high (#e5e8ed) track, white thumb. Thumb: 14×14px circle, 3px inset, white with shadow. Animation: 200ms ease. Label always right, 8px gap.</p>
+    <div class="demo-box">
+      <div class="demo-label">States</div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:36px;height:20px;border-radius:10px;background:#e5e8ed;position:relative;cursor:pointer;">
+            <div style="position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
+          </div>
+          <span style="font-size:14px;color:#181c20;">Off</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:36px;height:20px;border-radius:10px;background:#755b00;position:relative;cursor:pointer;">
+            <div style="position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
+          </div>
+          <span style="font-size:14px;color:#181c20;font-weight:600;">On</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:36px;height:20px;border-radius:10px;background:#e5e8ed;position:relative;cursor:not-allowed;opacity:0.5;">
+            <div style="position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
+          </div>
+          <span style="font-size:14px;color:#75777e;">Disabled</span>
+        </div>
+      </div>
+    </div>
+    <pre>/* HTML + CSS toggle (no JS library needed) */
+&lt;label class="flex items-center gap-2 cursor-pointer"&gt;
+  &lt;div class="toggle-track" id="my-toggle" onclick="this.classList.toggle('on')"&gt;
+    &lt;div class="toggle-thumb"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;span class="text-sm font-medium text-on-surface"&gt;Label&lt;/span&gt;
+&lt;/label&gt;
+
+/* CSS */
+.toggle-track { width:36px; height:20px; border-radius:10px; background:#e5e8ed;
+  position:relative; cursor:pointer; transition:background 0.2s; }
+.toggle-track.on { background:#755b00; }
+.toggle-thumb { position:absolute; top:3px; left:3px; width:14px; height:14px;
+  border-radius:50%; background:white; box-shadow:0 1px 3px rgba(0,0,0,0.2);
+  transition:transform 0.2s ease; }
+.toggle-track.on .toggle-thumb { transform:translateX(16px); }
+
+/* Rules:
+  ✓ on-state: always rh-gold (#755b00) track — never green, never blue
+  ✓ thumb: always white
+  ✓ disabled: opacity-50 + cursor-not-allowed
+  ✓ label right of toggle — never left or below */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ DATE PICKER ═══ -->
+  <section class="section" id="datepicker">
+    <h2 class="section-title">Date Picker</h2>
+    <p class="section-desc">Input uses standard form input styling. Calendar popup: white card with elevated-shadow, 8px radius. Header: navy bg, white text, prev/next chevrons white. Selected date: navy filled circle. Today (unselected): gold outline circle. Hover: surface-low bg. Range selection: navy endpoints, gold-light/30 fill between.</p>
+    <div class="demo-box">
+      <div class="demo-label">Date input + calendar popup</div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+        <!-- Input -->
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Effective Date *</label>
+          <div style="position:relative;display:inline-block;">
+            <input type="date" value="2026-07-01" style="height:40px;padding:0 36px 0 12px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;color:#181c20;"/>
+            <span class="material-symbols-outlined" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#75777e;font-size:16px;pointer-events:none;">calendar_month</span>
+          </div>
+        </div>
+        <!-- Calendar popup -->
+        <div style="background:white;border-radius:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);overflow:hidden;width:264px;">
+          <div style="background:#0f1f3d;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <button style="background:transparent;border:none;color:rgba(255,255,255,0.6);cursor:pointer;padding:4px;"><span class="material-symbols-outlined" style="font-size:18px;">chevron_left</span></button>
+            <span style="color:white;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;">July 2026</span>
+            <button style="background:transparent;border:none;color:rgba(255,255,255,0.6);cursor:pointer;padding:4px;"><span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span></button>
+          </div>
+          <div style="padding:8px 12px 12px;">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">
+              <div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">S</div><div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">M</div><div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">T</div><div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">W</div><div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">T</div><div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">F</div><div style="text-align:center;font-size:10px;font-weight:700;color:#75777e;padding:4px 0;">S</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">
+              <div style="text-align:center;font-size:12px;color:#c5c6ce;padding:5px 0;">29</div><div style="text-align:center;font-size:12px;color:#c5c6ce;padding:5px 0;">30</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">1</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">2</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">3</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">4</div><div style="text-align:center;font-size:12px;font-weight:700;color:white;padding:5px 0;background:#0f1f3d;border-radius:50%;">5</div>
+              <div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">6</div><div style="text-align:center;font-size:12px;font-weight:600;color:#755b00;padding:5px 0;border-radius:50%;border:1.5px solid #755b00;cursor:pointer;">7</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">8</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">9</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">10</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">11</div><div style="text-align:center;font-size:12px;color:#181c20;padding:5px 0;cursor:pointer;border-radius:50%;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''">12</div>
+            </div>
+          </div>
+          <div style="padding:8px 12px;border-top:1px solid #e5e8ed;display:flex;justify-content:flex-end;gap:8px;">
+            <button style="padding:6px 12px;border:none;background:transparent;font-size:12px;font-weight:600;color:#45474e;cursor:pointer;border-radius:6px;">Clear</button>
+            <button style="padding:6px 14px;background:#0f1f3d;color:white;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <pre>/* Calendar spec:
+  - Header: bg-rh-navy, white text, white chevrons
+  - Day cell: 32px circle, hover bg-surface-low, cursor-pointer
+  - Selected day: bg-rh-navy text-white rounded-full font-bold
+  - Today (unselected): border border-rh-gold text-rh-gold rounded-full
+  - Out-of-month days: text-outline-var, not clickable
+  - Footer: Clear (ghost) + Apply (navy) — right-aligned
+  - Popup: white card, elevated-shadow, rounded-xl
+  - Opens below input, min-w-[264px]
+  - Close on: Apply click, outside click, Escape key */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ FILE UPLOAD ═══ -->
+  <section class="section" id="dropzone">
+    <h2 class="section-title">File Upload / Dropzone</h2>
+    <p class="section-desc">Dashed border (2px, outline-var), rounded-xl, surface-low/40 bg. Drag-over: border-rh-gold, #fffef5 bg. Icon: cloud_upload with wght 200. Progress bar: rh-gold fill. File list: surface-low rows with filename, size, delete action. Full spec with bulk+tag pattern in Step 2 mockup.</p>
+    <div class="demo-box">
+      <div class="demo-label">States</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Empty -->
+        <div style="border:2px dashed #c5c6ce;border-radius:12px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;background:rgba(241,244,249,0.4);">
+          <span class="material-symbols-outlined" style="color:#0f1f3d;font-size:28px;margin-bottom:8px;font-variation-settings:'wght' 200;">cloud_upload</span>
+          <p style="font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;color:#0f1f3d;margin:0 0 4px;">Drop files here or click to browse</p>
+          <p style="font-size:11px;color:#45474e;margin:0;">PDF, XLSX, DOCX · Max 25MB · Multiple files accepted</p>
+        </div>
+        <!-- Drag-over -->
+        <div style="border:2px dashed #755b00;border-radius:12px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fffef5;">
+          <span class="material-symbols-outlined fill-icon" style="color:#755b00;font-size:28px;margin-bottom:8px;">cloud_upload</span>
+          <p style="font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;color:#755b00;margin:0;">Drop to upload</p>
+        </div>
+        <!-- File row with progress -->
+        <div style="border:1px solid #c5c6ce;border-radius:10px;padding:12px 14px;background:white;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <span class="material-symbols-outlined" style="color:#0f1f3d;font-size:18px;">description</span>
+            <div style="flex:1;">
+              <p style="font-size:12px;font-weight:600;color:#0f1f3d;margin:0;">2024_SBC_Medical.pdf</p>
+              <p style="font-size:11px;color:#45474e;margin:0;">2.4 MB · Uploading...</p>
+            </div>
+            <span class="material-symbols-outlined" style="color:#755b00;font-size:18px;animation:spin 1s linear infinite;">sync</span>
+          </div>
+          <div style="background:#e5e8ed;border-radius:99px;height:4px;">
+            <div style="background:#755b00;border-radius:99px;height:4px;width:65%;transition:width 0.5s;"></div>
+          </div>
+        </div>
+        <!-- Uploaded file -->
+        <div style="border:1px solid #86efac;border-radius:10px;padding:10px 14px;background:#f0fdf4;display:flex;align-items:center;gap:10px;">
+          <span class="material-symbols-outlined fill-icon" style="color:#166534;font-size:18px;">check_circle</span>
+          <div style="flex:1;"><p style="font-size:12px;font-weight:600;color:#0f1f3d;margin:0;">2024_SBC_Medical.pdf</p><p style="font-size:11px;color:#166534;margin:0;">2.4 MB · SBC</p></div>
+          <button style="background:transparent;border:none;cursor:pointer;color:#75777e;"><span class="material-symbols-outlined" style="font-size:16px;">delete</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TABS ═══ -->
+  <section class="section" id="tabs">
+    <h2 class="section-title">Tabs</h2>
+    <p class="section-desc">Underline style — not pill/card. Active tab: rh-gold bottom border (2px), rh-navy text, font-semibold. Inactive: transparent border, on-surface-var text, hover text-rh-navy. Tab bar: bottom border outline-var. Error count badge on tab: bg-error text-white rounded-full text-[10px].</p>
+    <div class="demo-box">
+      <div class="demo-label">Live — click to switch</div>
+      <div style="border-bottom:1px solid #c5c6ce;display:flex;margin-bottom:16px;">
+        <button id="ds-tab-1" onclick="dsSwitchTab(1)" style="padding:10px 20px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:#0f1f3d;background:transparent;border:none;border-bottom:2px solid #755b00;cursor:pointer;margin-bottom:-1px;">Column Mapping</button>
+        <button id="ds-tab-2" onclick="dsSwitchTab(2)" style="padding:10px 20px;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;color:#45474e;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px;">Data Review <span style="background:#ba1a1a;color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:4px;">98</span></button>
+        <button id="ds-tab-3" onclick="dsSwitchTab(3)" style="padding:10px 20px;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;color:#45474e;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px;">Find &amp; Replace</button>
+      </div>
+      <div id="ds-tab-content" style="font-size:13px;color:#45474e;">Column Mapping tab content</div>
+    </div>
+    <pre>/* Active tab */
+class="px-5 py-3 text-sm font-semibold text-rh-navy border-b-2 border-rh-gold
+       bg-transparent cursor-pointer -mb-px"
+
+/* Inactive tab */
+class="px-5 py-3 text-sm font-medium text-on-surface-var border-b-2
+       border-transparent hover:text-rh-navy bg-transparent cursor-pointer -mb-px
+       transition-colors"
+
+/* Tab bar container */
+class="flex items-center border-b border-outline-var"
+
+/* Error count badge (on tab label) */
+&lt;span class="ml-1.5 text-[10px] font-bold bg-error text-white
+             px-1.5 py-0.5 rounded-full"&gt;98&lt;/span&gt;
+
+/* Rules:
+  ✓ underline style — never pill or card tabs
+  ✓ active: rh-gold underline + rh-navy text + font-semibold
+  ✓ error badge: bg-error (red), never gold
+  ✓ -mb-px trick keeps the active border on top of the tab bar border */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ ACCORDION ═══ -->
+  <section class="section" id="accordion">
+    <h2 class="section-title">Accordion / Collapse</h2>
+    <p class="section-desc">Card-style accordion. Header: surface-white bg, card-shadow, full-width clickable row with chevron on right. Open state: chevron rotates 180°, content reveals with max-height transition (300ms ease). No border change on open. Multiple items can be open simultaneously unless specified as exclusive.</p>
+    <div class="demo-box">
+      <div class="demo-label">Live example</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <!-- Open item -->
+        <div style="background:white;border-radius:10px;box-shadow:0 2px 8px rgba(15,31,61,0.07),0 0 1px rgba(15,31,61,0.08);overflow:hidden;">
+          <button onclick="dsToggleAccordion(this)" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:transparent;border:none;cursor:pointer;text-align:left;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="material-symbols-outlined" style="color:#0f1f3d;font-size:18px;">security</span>
+              <span style="font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;color:#0f1f3d;">Per Person Protection</span>
+            </div>
+            <span class="material-symbols-outlined ds-chevron" style="color:#45474e;font-size:20px;transform:rotate(180deg);transition:transform 0.25s;">expand_more</span>
+          </button>
+          <div class="ds-acc-content" style="max-height:200px;overflow:hidden;transition:max-height 0.3s ease;border-top:1px solid #e5e8ed;">
+            <div style="padding:16px 20px;font-size:13px;color:#45474e;">Individual Stop-Loss Deductible, Known Lasers toggle, and related fields appear here.</div>
+          </div>
+        </div>
+        <!-- Closed item -->
+        <div style="background:white;border-radius:10px;box-shadow:0 2px 8px rgba(15,31,61,0.07),0 0 1px rgba(15,31,61,0.08);overflow:hidden;">
+          <button onclick="dsToggleAccordion(this)" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:transparent;border:none;cursor:pointer;text-align:left;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="material-symbols-outlined" style="color:#0f1f3d;font-size:18px;">shield</span>
+              <span style="font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;color:#0f1f3d;">Aggregate Protection</span>
+            </div>
+            <span class="material-symbols-outlined ds-chevron" style="color:#45474e;font-size:20px;transition:transform 0.25s;">expand_more</span>
+          </button>
+          <div class="ds-acc-content" style="max-height:0;overflow:hidden;transition:max-height 0.3s ease;">
+            <div style="padding:16px 20px;border-top:1px solid #e5e8ed;font-size:13px;color:#45474e;">Corridor, attachment point, and aggregate limit fields appear here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <pre>/* Accordion item wrapper */
+&lt;div class="bg-surface-white rounded-xl card-shadow overflow-hidden"&gt;
+  &lt;button onclick="toggleAccordion(this)"
+    class="w-full flex items-center justify-between px-5 py-3.5
+           bg-transparent border-none cursor-pointer text-left"&gt;
+    &lt;div class="flex items-center gap-2"&gt;
+      &lt;span class="material-symbols-outlined text-rh-navy" style="font-size:18px;"&gt;security&lt;/span&gt;
+      &lt;span class="font-headline font-semibold text-sm text-rh-navy"&gt;Section Title&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;span class="material-symbols-outlined text-on-surface-var chevron
+                 transition-transform duration-200" style="font-size:20px;"&gt;expand_more&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;div class="acc-content border-t border-surface-high" style="max-height:0;overflow:hidden;transition:max-height 0.3s ease;"&gt;
+    &lt;div class="px-5 py-4"&gt;content&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+function toggleAccordion(btn) {
+  const content = btn.nextElementSibling;
+  const chevron = btn.querySelector('.chevron');
+  const isOpen = content.style.maxHeight !== '0px' && content.style.maxHeight !== '';
+  content.style.maxHeight = isOpen ? '0' : content.scrollHeight + 'px';
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TOOLTIP ═══ -->
+  <section class="section" id="tooltip">
+    <h2 class="section-title">Tooltip</h2>
+    <p class="section-desc">Dark navy (#181c20) background, white text, 11px Inter, max-width 220px, 6px/10px padding, 4px radius, 4px triangle arrow. Appears above by default (flip below if near top of viewport). Delay: 300ms show, 100ms hide. Triggered by hover + focus.</p>
+    <div class="demo-box">
+      <div class="demo-label">Hover each element</div>
+      <div style="display:flex;align-items:center;gap:32px;flex-wrap:wrap;padding:20px 0;">
+        <div style="position:relative;display:inline-block;" class="has-tooltip">
+          <button style="background:#0f1f3d;color:white;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Hover me</button>
+          <div style="display:none;position:absolute;bottom:calc(100%+8px);left:50%;transform:translateX(-50%);background:#181c20;color:white;font-size:11px;padding:6px 10px;border-radius:4px;white-space:nowrap;z-index:100;font-family:'Inter',sans-serif;" class="tip">
+            This action cannot be undone
+            <div style="position:absolute;top:100%;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#181c20;"></div>
+          </div>
+        </div>
+        <div style="position:relative;display:inline-flex;align-items:center;gap:4px;" class="has-tooltip">
+          <span style="font-size:13px;color:#181c20;font-family:'Inter',sans-serif;">NAICS Code</span>
+          <span class="material-symbols-outlined" style="color:#75777e;font-size:14px;cursor:help;">help_outline</span>
+          <div style="display:none;position:absolute;bottom:calc(100%+8px);left:50%;transform:translateX(-50%);background:#181c20;color:white;font-size:11px;padding:6px 10px;border-radius:4px;max-width:200px;z-index:100;line-height:1.5;font-family:'Inter',sans-serif;" class="tip">
+            Industry classification code used for underwriting risk assessment
+            <div style="position:absolute;top:100%;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#181c20;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <pre>/* Tooltip container */
+.has-tooltip { position: relative; }
+.has-tooltip:hover .tip,
+.has-tooltip:focus-within .tip { display: block; }
+
+/* Tooltip bubble */
+.tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #181c20;
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 6px 10px;
+  border-radius: 4px;
+  max-width: 220px;
+  white-space: normal;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* Arrow */
+.tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #181c20;
+}
+
+/* Rules:
+  ✓ always dark navy bg — never white tooltips
+  ✓ max-width: 220px — no single-line-only restriction
+  ✓ trigger: hover + focus (keyboard accessible)
+  ✓ help icon: help_outline Material Symbol at 14px, text-outline color
+  ✓ z-index: 100 minimum */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ TOAST ═══ -->
+  <section class="section" id="toast">
+    <h2 class="section-title">Toast / Notification</h2>
+    <p class="section-desc">Position: top-right, 16px from edges. Width: 320px. Animation: slide in from right + fade, slide out to right. Auto-dismiss: 4s (success/info), 6s (warning), no auto-dismiss (error). Close button always present. Stack vertically with 8px gap.</p>
+    <div class="demo-box">
+      <div class="demo-label">All variants — click to dismiss</div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:320px;">
+        <div style="background:white;border-radius:10px;border:1px solid #86efac;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);">
+          <span class="material-symbols-outlined fill-icon" style="color:#166534;font-size:18px;flex-shrink:0;margin-top:1px;">check_circle</span>
+          <div style="flex:1;"><p style="font-weight:600;font-size:13px;color:#0f1f3d;margin:0 0 2px;">Draft saved</p><p style="font-size:12px;color:#45474e;margin:0;">Your changes have been saved.</p></div>
+          <button style="background:transparent;border:none;cursor:pointer;color:#75777e;padding:0;"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>
+        </div>
+        <div style="background:white;border-radius:10px;border:1px solid #bfdbfe;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);">
+          <span class="material-symbols-outlined fill-icon" style="color:#2563eb;font-size:18px;flex-shrink:0;margin-top:1px;">info</span>
+          <div style="flex:1;"><p style="font-weight:600;font-size:13px;color:#0f1f3d;margin:0 0 2px;">AI mapping complete</p><p style="font-size:12px;color:#45474e;margin:0;">6 fields mapped, 1 needs review.</p></div>
+          <button style="background:transparent;border:none;cursor:pointer;color:#75777e;padding:0;"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>
+        </div>
+        <div style="background:white;border-radius:10px;border:1px solid #fcd34d;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);">
+          <span class="material-symbols-outlined fill-icon" style="color:#d97706;font-size:18px;flex-shrink:0;margin-top:1px;">warning</span>
+          <div style="flex:1;"><p style="font-weight:600;font-size:13px;color:#0f1f3d;margin:0 0 2px;">3 records need attention</p><p style="font-size:12px;color:#45474e;margin:0;">Review before continuing.</p></div>
+          <button style="background:transparent;border:none;cursor:pointer;color:#75777e;padding:0;"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>
+        </div>
+        <div style="background:white;border-radius:10px;border:1px solid #fca5a5;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);">
+          <span class="material-symbols-outlined fill-icon" style="color:#ba1a1a;font-size:18px;flex-shrink:0;margin-top:1px;">error</span>
+          <div style="flex:1;"><p style="font-weight:600;font-size:13px;color:#0f1f3d;margin:0 0 2px;">Upload failed</p><p style="font-size:12px;color:#45474e;margin:0;">File exceeds 25MB limit.</p></div>
+          <button style="background:transparent;border:none;cursor:pointer;color:#75777e;padding:0;"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>
+        </div>
+      </div>
+      <button onclick="showDemoToast()" style="margin-top:16px;padding:8px 16px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Trigger live toast →</button>
+    </div>
+    <pre>/* Toast container — fixed, top-right */
+#toast-container {
+  position: fixed;
+  top: 72px; /* below top bar */
+  right: 16px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+}
+
+/* Toast entry animation */
+@keyframes slideIn {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes slideOut {
+  from { transform: translateX(0);    opacity: 1; }
+  to   { transform: translateX(110%); opacity: 0; }
+}
+.toast { animation: slideIn 0.25s ease; }
+.toast.dismissing { animation: slideOut 0.2s ease forwards; }
+
+/* Auto-dismiss timers:
+  success: 4000ms
+  info:    4000ms
+  warning: 6000ms
+  error:   no auto-dismiss — user must click × */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ MODAL ═══ -->
+  <section class="section" id="modal">
+    <h2 class="section-title">Modal / Dialog</h2>
+    <p class="section-desc">Overlay: black/50 opacity. Modal card: white, rounded-2xl, elevated-shadow, centered. Header: white bg, navy title (Manrope 700 18px), × close top-right. Footer: surface-low bg, border-t, right-aligned buttons. Max widths: sm=400px, md=560px, lg=720px. Close on: × button, overlay click, Escape.</p>
+    <div class="demo-box">
+      <div class="demo-label">Modal structure — click to preview</div>
+      <button onclick="document.getElementById('ds-modal').style.display='flex'" style="padding:8px 16px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;">
+        <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>Open modal
+      </button>
+    </div>
+    <!-- Demo modal -->
+    <div id="ds-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9000;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+      <div style="background:white;border-radius:16px;box-shadow:0 8px 24px rgba(15,31,61,0.10);width:100%;max-width:480px;margin:16px;overflow:hidden;" onclick="event.stopPropagation()">
+        <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e8ed;">
+          <h3 style="font-family:'Manrope',sans-serif;font-weight:700;font-size:18px;color:#0f1f3d;margin:0;">Add Laser</h3>
+          <button onclick="document.getElementById('ds-modal').style.display='none'" style="background:transparent;border:none;cursor:pointer;color:#45474e;padding:4px;border-radius:6px;"><span class="material-symbols-outlined" style="font-size:20px;">close</span></button>
+        </div>
+        <div style="padding:20px 24px;">
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Member ID *</label>
+            <input type="text" placeholder="e.g. MEM-90210" style="width:100%;height:40px;padding:0 12px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;box-sizing:border-box;"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin-bottom:6px;">Laser Amount</label>
+            <div style="position:relative;">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#45474e;">$</span>
+              <input type="text" placeholder="150,000" style="width:100%;height:40px;padding:0 12px 0 24px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;box-sizing:border-box;"/>
+            </div>
+          </div>
+        </div>
+        <div style="padding:14px 24px;background:#f1f4f9;border-top:1px solid #e5e8ed;display:flex;justify-content:flex-end;gap:10px;">
+          <button onclick="document.getElementById('ds-modal').style.display='none'" style="padding:9px 18px;border:1px solid #c5c6ce;border-radius:8px;background:white;font-size:13px;font-weight:500;color:#45474e;cursor:pointer;font-family:'Inter',sans-serif;">Cancel</button>
+          <button style="padding:9px 20px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Add Laser</button>
+        </div>
+      </div>
+    </div>
+    <pre>/* Modal sizes */
+max-w-[400px]   /* sm — confirmations, simple forms */
+max-w-[560px]   /* md — standard forms (default) */
+max-w-[720px]   /* lg — complex forms, data tables */
+
+/* Structure */
+&lt;div class="fixed inset-0 bg-black/50 z-[9000] flex items-center justify-center"
+     onclick="if(event.target===this) close()"&gt;
+  &lt;div class="bg-white rounded-2xl elevated-shadow w-full max-w-[560px] m-4"
+       onclick="event.stopPropagation()"&gt;
+    &lt;!-- Header: white bg --&gt;
+    &lt;div class="px-6 py-5 flex items-center justify-between border-b border-surface-high"&gt;
+      &lt;h3 class="font-headline font-bold text-lg text-rh-navy"&gt;Title&lt;/h3&gt;
+      &lt;button onclick="close()" class="p-1 text-on-surface-var hover:text-rh-navy rounded-lg"&gt;
+        &lt;span class="material-symbols-outlined" style="font-size:20px;"&gt;close&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;!-- Body --&gt;
+    &lt;div class="px-6 py-5"&gt;content&lt;/div&gt;
+    &lt;!-- Footer: surface-low bg, right-aligned --&gt;
+    &lt;div class="px-6 py-4 bg-surface-low border-t border-surface-high flex justify-end gap-3"&gt;
+      &lt;button class="[outline btn]"&gt;Cancel&lt;/button&gt;
+      &lt;button class="[primary btn]"&gt;Confirm&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+/* Rules:
+  ✓ overlay: bg-black/50 (not bg-black/30 — that's slide-over overlay)
+  ✓ header: white bg — never navy (navy header = slide-over pattern)
+  ✓ footer: surface-low bg, buttons right-aligned
+  ✓ close on: × button + overlay click + Escape key */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ PAGINATION ═══ -->
+  <section class="section" id="pagination">
+    <h2 class="section-title">Pagination</h2>
+    <p class="section-desc">Left: "Showing X–Y of Z records" in text-[11px] text-on-surface-var. Right: prev/next chevron buttons + page number buttons. Active page: navy bg white text. Inactive: surface-low bg on-surface text hover. All buttons: 32px square, rounded-lg border-outline-var.</p>
+    <div class="demo-box">
+      <div class="demo-label">Live example</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;">Showing 1–20 of 356 records</span>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button style="width:32px;height:32px;border:1px solid #c5c6ce;border-radius:6px;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#75777e;"><span class="material-symbols-outlined" style="font-size:16px;">chevron_left</span></button>
+          <button style="width:32px;height:32px;border:1px solid #0f1f3d;border-radius:6px;background:#0f1f3d;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">1</button>
+          <button style="width:32px;height:32px;border:1px solid #c5c6ce;border-radius:6px;background:#f1f4f9;color:#181c20;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;" onmouseover="this.style.background='#e5e8ed'" onmouseout="this.style.background='#f1f4f9'">2</button>
+          <button style="width:32px;height:32px;border:1px solid #c5c6ce;border-radius:6px;background:#f1f4f9;color:#181c20;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;" onmouseover="this.style.background='#e5e8ed'" onmouseout="this.style.background='#f1f4f9'">3</button>
+          <span style="font-size:13px;color:#75777e;padding:0 4px;">…</span>
+          <button style="width:32px;height:32px;border:1px solid #c5c6ce;border-radius:6px;background:#f1f4f9;color:#181c20;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;">18</button>
+          <button style="width:32px;height:32px;border:1px solid #c5c6ce;border-radius:6px;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#181c20;"><span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span></button>
+        </div>
+      </div>
+    </div>
+    <pre>/* Pagination row */
+&lt;div class="flex items-center justify-between px-5 py-2.5
+            border-t border-outline-var/30 bg-surface-low"&gt;
+  &lt;span class="text-[11px] font-bold text-on-surface-var uppercase tracking-wider"&gt;
+    Showing 1–20 of 356 records
+  &lt;/span&gt;
+  &lt;div class="flex items-center gap-1"&gt;
+    &lt;button class="w-8 h-8 border border-outline-var rounded-lg bg-surface-white
+                   flex items-center justify-center hover:bg-surface-container"&gt;
+      &lt;span class="material-symbols-outlined" style="font-size:16px;"&gt;chevron_left&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;!-- Active page --&gt;
+    &lt;button class="w-8 h-8 border border-rh-navy rounded-lg bg-rh-navy text-white
+                   text-xs font-bold"&gt;1&lt;/button&gt;
+    &lt;!-- Inactive pages --&gt;
+    &lt;button class="w-8 h-8 border border-outline-var rounded-lg bg-surface-low
+                   text-on-surface text-xs hover:bg-surface-high"&gt;2&lt;/button&gt;
+    &lt;span class="text-xs text-outline px-1"&gt;…&lt;/span&gt;
+    &lt;button class="w-8 h-8 border border-outline-var rounded-lg bg-surface-white
+                   flex items-center justify-center hover:bg-surface-container"&gt;
+      &lt;span class="material-symbols-outlined" style="font-size:16px;"&gt;chevron_right&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ MULTI-SELECT ═══ -->
+  <section class="section" id="multiselect">
+    <h2 class="section-title">Multi-select</h2>
+    <p class="section-desc">Selected items appear as chips inside the input. Chip: surface-high bg, on-surface text, × to remove, 6px/12px padding, rounded-full. Dropdown: white card, elevated-shadow, each option has checkbox + label. Search input inside dropdown: surface-low, no border until focus. Gold focus ring on trigger.</p>
+    <div class="demo-box">
+      <div class="demo-label">Live — click trigger to open</div>
+      <div style="position:relative;max-width:400px;">
+        <div onclick="document.getElementById('ms-dropdown').style.display=document.getElementById('ms-dropdown').style.display==='block'?'none':'block'" style="min-height:40px;padding:4px 36px 4px 8px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;cursor:pointer;position:relative;">
+          <span style="display:inline-flex;align-items:center;gap:4px;background:#e5e8ed;color:#181c20;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;font-family:'Inter',sans-serif;">UHC Choice Plus <button onclick="event.stopPropagation()" style="background:transparent;border:none;cursor:pointer;color:#45474e;padding:0;line-height:1;font-size:12px;">×</button></span>
+          <span style="display:inline-flex;align-items:center;gap:4px;background:#e5e8ed;color:#181c20;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;font-family:'Inter',sans-serif;">Cigna PPO <button onclick="event.stopPropagation()" style="background:transparent;border:none;cursor:pointer;color:#45474e;padding:0;line-height:1;font-size:12px;">×</button></span>
+          <span class="material-symbols-outlined" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#75777e;font-size:16px;pointer-events:none;">expand_more</span>
+        </div>
+        <div id="ms-dropdown" style="display:none;position:absolute;top:calc(100%+4px);left:0;right:0;background:white;border-radius:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);z-index:100;overflow:hidden;">
+          <div style="padding:8px;border-bottom:1px solid #e5e8ed;">
+            <input type="text" placeholder="Search..." style="width:100%;height:32px;padding:0 10px;background:#f1f4f9;border:none;border-radius:6px;font-size:12px;font-family:'Inter',sans-serif;outline:none;box-sizing:border-box;"/>
+          </div>
+          <div style="max-height:180px;overflow-y:auto;">
+            <label style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13px;color:#181c20;font-family:'Inter',sans-serif;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''"><input type="checkbox" checked style="accent-color:#0f1f3d;width:14px;height:14px;"/> UHC Choice Plus</label>
+            <label style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13px;color:#181c20;font-family:'Inter',sans-serif;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''"><input type="checkbox" checked style="accent-color:#0f1f3d;width:14px;height:14px;"/> Cigna PPO</label>
+            <label style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13px;color:#181c20;font-family:'Inter',sans-serif;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''"><input type="checkbox" style="accent-color:#0f1f3d;width:14px;height:14px;"/> BCBS PPO</label>
+            <label style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13px;color:#181c20;font-family:'Inter',sans-serif;" onmouseover="this.style.background='#f1f4f9'" onmouseout="this.style.background=''"><input type="checkbox" style="accent-color:#0f1f3d;width:14px;height:14px;"/> Aetna</label>
+          </div>
+          <div style="padding:8px 12px;border-top:1px solid #e5e8ed;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;color:#45474e;font-family:'Inter',sans-serif;">2 selected</span>
+            <button onclick="document.getElementById('ms-dropdown').style.display='none'" style="font-size:12px;font-weight:600;color:#0f1f3d;background:transparent;border:none;cursor:pointer;font-family:'Inter',sans-serif;">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <pre>/* Chip style for selected items */
+&lt;span class="inline-flex items-center gap-1 bg-surface-high text-on-surface
+             text-[11px] font-semibold px-2 py-1 rounded-full"&gt;
+  UHC Choice Plus
+  &lt;button onclick="removeChip()" class="text-on-surface-var hover:text-error text-xs"&gt;×&lt;/button&gt;
+&lt;/span&gt;
+
+/* Trigger (the input-like container) */
+class="min-h-[40px] px-2 py-1 flex flex-wrap gap-1 items-center
+       bg-surface-low border border-outline-var rounded-lg cursor-pointer
+       focus-within:border-rh-gold focus-within:ring-2 focus-within:ring-rh-gold/20"
+
+/* Dropdown */
+class="absolute top-[calc(100%+4px)] left-0 right-0 bg-white rounded-xl
+       elevated-shadow z-50 overflow-hidden"
+
+/* Search inside dropdown: no border, surface-low bg, focus has gold ring */
+/* Option row: flex items-center gap-2 px-3 py-2 hover:bg-surface-low */
+/* Checkbox in options: accent-color rh-navy, 14px */
+/* Footer: selected count left, Done button right */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ LOADING ═══ -->
+  <section class="section" id="loading">
+    <h2 class="section-title">Loading / Spinner</h2>
+    <p class="section-desc">Inline spinner: sync icon (Material Symbols) in rh-gold, spin animation. Full-page overlay: black/30 overlay + centered white card with spinner + message. Skeleton: surface-high bg, pulse animation, rounded corners matching content shape. Never use blue spinners.</p>
+    <div class="demo-box">
+      <div class="demo-label">All loading patterns</div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Inline spinner sizes -->
+        <div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin:0 0 10px;">Inline spinner sizes</p>
+          <div style="display:flex;align-items:center;gap:20px;">
+            <div style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined" style="color:#755b00;font-size:16px;animation:spin 1s linear infinite;">sync</span><span style="font-size:12px;color:#45474e;">Small (16px)</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined" style="color:#755b00;font-size:20px;animation:spin 1s linear infinite;">sync</span><span style="font-size:12px;color:#45474e;">Medium (20px) — default</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined" style="color:#755b00;font-size:28px;animation:spin 1s linear infinite;">sync</span><span style="font-size:12px;color:#45474e;">Large (28px)</span></div>
+          </div>
+        </div>
+        <!-- Button loading state -->
+        <div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin:0 0 10px;">Button loading state</p>
+          <button style="padding:10px 20px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:not-allowed;opacity:0.85;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;">
+            <span class="material-symbols-outlined" style="font-size:17px;animation:spin 1s linear infinite;">sync</span>Saving...
+          </button>
+        </div>
+        <!-- Skeleton -->
+        <div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#45474e;margin:0 0 10px;">Skeleton loading</p>
+          <div style="display:flex;flex-direction:column;gap:8px;max-width:360px;">
+            <div style="height:16px;background:#e5e8ed;border-radius:4px;width:60%;animation:pulse 1.5s ease-in-out infinite;"></div>
+            <div style="height:12px;background:#e5e8ed;border-radius:4px;width:100%;animation:pulse 1.5s ease-in-out infinite;animation-delay:0.1s;"></div>
+            <div style="height:12px;background:#e5e8ed;border-radius:4px;width:80%;animation:pulse 1.5s ease-in-out infinite;animation-delay:0.2s;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <pre>/* Inline spinner */
+&lt;span class="material-symbols-outlined text-rh-gold animate-spin"
+      style="font-size:20px;"&gt;sync&lt;/span&gt;
+
+/* CSS spin keyframe */
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Skeleton loading block */
+&lt;div class="h-4 bg-surface-high rounded animate-pulse"&gt;&lt;/div&gt;
+
+/* Full-page overlay */
+&lt;div class="fixed inset-0 bg-black/30 z-[9999] flex items-center justify-center"&gt;
+  &lt;div class="bg-white rounded-xl card-shadow px-8 py-6 flex flex-col items-center gap-3"&gt;
+    &lt;span class="material-symbols-outlined text-rh-gold animate-spin"
+          style="font-size:32px;"&gt;sync&lt;/span&gt;
+    &lt;p class="text-sm font-semibold text-rh-navy"&gt;Processing census...&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+/* Rules:
+  ✓ spinner color: always rh-gold — never navy, never blue, never grey
+  ✓ use 'sync' icon — not 'refresh' or 'autorenew'
+  ✓ skeleton bg: surface-high (#e5e8ed), not grey-300
+  ✓ button loading: add spinner + "..." to label, disable button, opacity-85 */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ AVATAR ═══ -->
+  <section class="section" id="avatar">
+    <h2 class="section-title">Avatar</h2>
+    <p class="section-desc">Circle shape always. Initials from first + last name initial. Background: rh-gold-light, text: rh-navy, font: Manrope bold. Photo takes priority over initials when available. Sizes: sm (24px), md (32px — default), lg (40px), xl (56px). No ring by default. Online indicator: green-500 dot, bottom-right, 4px border white.</p>
+    <div class="demo-box">
+      <div class="demo-label">Sizes + states</div>
+      <div style="display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:24px;height:24px;border-radius:50%;background:#fed977;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:9px;color:#0f1f3d;">BT</div>
+          <span style="font-size:10px;color:#45474e;">sm 24px</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:#fed977;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:11px;color:#0f1f3d;">BT</div>
+          <span style="font-size:10px;color:#45474e;">md 32px</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#fed977;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#0f1f3d;">BT</div>
+          <span style="font-size:10px;color:#45474e;">lg 40px</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:#fed977;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:18px;color:#0f1f3d;">BT</div>
+          <span style="font-size:10px;color:#45474e;">xl 56px</span>
+        </div>
+        <!-- With online indicator -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="position:relative;width:40px;height:40px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:#fed977;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#0f1f3d;">JT</div>
+            <div style="position:absolute;bottom:1px;right:1px;width:10px;height:10px;background:#22c55e;border-radius:50%;border:2px solid white;"></div>
+          </div>
+          <span style="font-size:10px;color:#45474e;">Online</span>
+        </div>
+        <!-- Navy variant (for dark backgrounds) -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#0f1f3d;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:white;">JT</div>
+          <span style="font-size:10px;color:#45474e;">Dark bg</span>
+        </div>
+      </div>
+    </div>
+    <pre>/* Default avatar (initials) */
+&lt;div class="w-8 h-8 rounded-full bg-rh-gold-light flex items-center justify-center
+            font-headline font-bold text-xs text-rh-navy"&gt;BT&lt;/div&gt;
+
+/* Size variants */
+w-6 h-6 text-[9px]    /* sm — 24px */
+w-8 h-8 text-xs       /* md — 32px (default) */
+w-10 h-10 text-sm     /* lg — 40px */
+w-14 h-14 text-lg     /* xl — 56px */
+
+/* With photo */
+&lt;img src="..." class="w-8 h-8 rounded-full object-cover" alt="Name"/&gt;
+
+/* With online indicator */
+&lt;div class="relative"&gt;
+  &lt;div class="w-10 h-10 rounded-full bg-rh-gold-light ..."&gt;BT&lt;/div&gt;
+  &lt;div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500
+              rounded-full border-2 border-white"&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+/* Initials logic: firstName[0] + lastName[0], uppercase, max 2 chars */
+/* Dark bg variant: bg-rh-navy text-white (use on navy top bar or dark cards) */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ CONFIRMATION DIALOG ═══ -->
+  <section class="section" id="confirmdialog">
+    <h2 class="section-title">Confirmation Dialog</h2>
+    <p class="section-desc">A specialized modal variant for destructive or irreversible actions. Icon centered above title. Two variants: warning (amber icon, navy confirm) and danger (red icon, red confirm). Button order: Cancel always left, Confirm always right. Max-width: 400px. Never auto-dismiss.</p>
+    <div class="demo-box">
+      <div class="demo-label">Two variants — click to preview</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="document.getElementById('ds-confirm-warn').style.display='flex'" style="padding:8px 16px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Warning dialog</button>
+        <button onclick="document.getElementById('ds-confirm-danger').style.display='flex'" style="padding:8px 16px;background:#ba1a1a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Danger dialog</button>
+      </div>
+    </div>
+
+    <!-- Warning confirmation -->
+    <div id="ds-confirm-warn" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9000;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+      <div style="background:white;border-radius:16px;box-shadow:0 8px 24px rgba(15,31,61,0.10);width:100%;max-width:380px;margin:16px;overflow:hidden;text-align:center;" onclick="event.stopPropagation()">
+        <div style="padding:28px 24px 20px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><span class="material-symbols-outlined fill-icon" style="color:#d97706;font-size:24px;">warning</span></div>
+          <h3 style="font-family:'Manrope',sans-serif;font-weight:700;font-size:18px;color:#0f1f3d;margin:0 0 8px;">Remove file?</h3>
+          <p style="font-size:14px;color:#45474e;margin:0;line-height:1.6;">Removing this census file will clear all mapping and validation progress. You'll need to re-upload.</p>
+        </div>
+        <div style="padding:16px 24px;background:#f1f4f9;border-top:1px solid #e5e8ed;display:flex;gap:10px;justify-content:flex-end;">
+          <button onclick="document.getElementById('ds-confirm-warn').style.display='none'" style="padding:9px 18px;border:1px solid #c5c6ce;border-radius:8px;background:white;font-size:13px;font-weight:500;color:#45474e;cursor:pointer;font-family:'Inter',sans-serif;">Cancel</button>
+          <button onclick="document.getElementById('ds-confirm-warn').style.display='none'" style="padding:9px 20px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Remove file</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger confirmation -->
+    <div id="ds-confirm-danger" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9000;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+      <div style="background:white;border-radius:16px;box-shadow:0 8px 24px rgba(15,31,61,0.10);width:100%;max-width:380px;margin:16px;overflow:hidden;text-align:center;" onclick="event.stopPropagation()">
+        <div style="padding:28px 24px 20px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:#ffdad6;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><span class="material-symbols-outlined fill-icon" style="color:#ba1a1a;font-size:24px;">delete_forever</span></div>
+          <h3 style="font-family:'Manrope',sans-serif;font-weight:700;font-size:18px;color:#0f1f3d;margin:0 0 8px;">Delete this RFP?</h3>
+          <p style="font-size:14px;color:#45474e;margin:0;line-height:1.6;">This action cannot be undone. The quote, all documents, and submission history will be permanently deleted.</p>
+        </div>
+        <div style="padding:16px 24px;background:#f1f4f9;border-top:1px solid #e5e8ed;display:flex;gap:10px;justify-content:flex-end;">
+          <button onclick="document.getElementById('ds-confirm-danger').style.display='none'" style="padding:9px 18px;border:1px solid #c5c6ce;border-radius:8px;background:white;font-size:13px;font-weight:500;color:#45474e;cursor:pointer;font-family:'Inter',sans-serif;">Cancel</button>
+          <button onclick="document.getElementById('ds-confirm-danger').style.display='none'" style="padding:9px 20px;background:#ba1a1a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Delete permanently</button>
+        </div>
+      </div>
+    </div>
+    <pre>/* Warning variant: amber icon circle + navy confirm button */
+icon-circle: bg-warning-bg (#fef3c7) + warning icon amber filled
+confirm-btn: bg-rh-navy
+
+/* Danger variant: red icon circle + red confirm button */
+icon-circle: bg-error-container (#ffdad6) + delete_forever or error icon red filled
+confirm-btn: bg-error (#ba1a1a)
+
+/* Rules:
+  ✓ Cancel always LEFT — Confirm always RIGHT
+  ✓ Icon always centered above title — never left-aligned
+  ✓ max-w-[400px] — never wider for a confirmation
+  ✓ Confirm button label is specific: "Delete permanently", "Remove file"
+      — NEVER just "Yes" or "Confirm" or "OK"
+  ✓ Never auto-dismiss
+  ✓ Close on: Cancel + overlay click + Escape */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ EMPTY STATE ═══ -->
+  <section class="section" id="emptystate">
+    <h2 class="section-title">Empty State</h2>
+    <p class="section-desc">Centered vertically and horizontally within container. Large Material Symbol icon (48px, wght 200, outline-var color). Manrope 700 16px heading, on-surface-var body 14px. Optional CTA button below. No illustrations — icon only.</p>
+    <div class="demo-box">
+      <div class="demo-label">Example — no documents uploaded</div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:#c5c6ce;margin-bottom:12px;font-variation-settings:'wght' 200;">folder_open</span>
+        <p style="font-family:'Manrope',sans-serif;font-weight:700;font-size:16px;color:#0f1f3d;margin:0 0 6px;">No documents uploaded yet</p>
+        <p style="font-size:14px;color:#45474e;margin:0 0 20px;max-width:280px;line-height:1.6;">Upload your SBC, rate sheets, and claims history to help the underwriter review this quote.</p>
+        <button style="padding:9px 20px;background:#0f1f3d;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:17px;">upload_file</span>Upload documents
+        </button>
+      </div>
+    </div>
+    <pre>/* Empty state pattern */
+&lt;div class="flex flex-col items-center justify-center py-12 px-6 text-center"&gt;
+  &lt;span class="material-symbols-outlined text-outline-var mb-3"
+        style="font-size:48px;font-variation-settings:'wght' 200;"&gt;
+    folder_open
+  &lt;/span&gt;
+  &lt;p class="font-headline font-bold text-base text-rh-navy mb-1.5"&gt;
+    No documents uploaded yet
+  &lt;/p&gt;
+  &lt;p class="text-sm text-on-surface-var mb-5 max-w-[280px] leading-relaxed"&gt;
+    Upload your SBC, rate sheets, and claims history.
+  &lt;/p&gt;
+  &lt;!-- CTA: optional, only when there's a clear next action --&gt;
+  &lt;button class="flex items-center gap-1.5 px-5 py-2.5 bg-rh-navy text-white
+                 text-sm font-semibold rounded-lg hover:bg-rh-deep"&gt;
+    &lt;span class="material-symbols-outlined" style="font-size:17px;"&gt;upload_file&lt;/span&gt;
+    Upload documents
+  &lt;/button&gt;
+&lt;/div&gt;
+
+/* Icon guidelines by context:
+  No data / no results: inbox or search_off
+  No files:            folder_open or upload_file
+  No activity:         history_toggle_off
+  No connections:      link_off
+  No notifications:    notifications_off
+  Always: wght 200 (thin), text-outline-var, 48px */</pre>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══ SEARCH INPUT ═══ -->
+  <section class="section" id="search">
+    <h2 class="section-title">Search Input</h2>
+    <p class="section-desc">Search icon on left (inside input, 16px, text-outline). Clear button on right (appears only when value is non-empty). Border: outline-var default, rh-gold on focus. Shape: rounded-lg (not rounded-full — that's for pill-style standalone search bars). Height: 36px (compact), 40px (standard).</p>
+    <div class="demo-box">
+      <div class="demo-label">States</div>
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:320px;">
+        <!-- Empty -->
+        <div style="position:relative;">
+          <span class="material-symbols-outlined" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#75777e;font-size:16px;pointer-events:none;">search</span>
+          <input type="text" placeholder="Search clients..." style="width:100%;height:36px;padding:0 10px 0 34px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:#181c20;box-sizing:border-box;"/>
+        </div>
+        <!-- With value + clear -->
+        <div style="position:relative;">
+          <span class="material-symbols-outlined" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#0f1f3d;font-size:16px;pointer-events:none;">search</span>
+          <input type="text" value="Brame Specialty" style="width:100%;height:36px;padding:0 34px 0 34px;background:#f1f4f9;border:1px solid #c5c6ce;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:#181c20;box-sizing:border-box;"/>
+          <button style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:0;color:#75777e;display:flex;align-items:center;">
+            <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+          </button>
+        </div>
+        <!-- Focused -->
+        <div style="position:relative;">
+          <span class="material-symbols-outlined" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#755b00;font-size:16px;pointer-events:none;">search</span>
+          <input type="text" value="" placeholder="Search..." style="width:100%;height:36px;padding:0 10px 0 34px;background:#f1f4f9;border:1px solid #755b00;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;box-sizing:border-box;box-shadow:0 0 0 2px rgba(117,91,0,0.22);outline:none;"/>
+        </div>
+      </div>
+    </div>
+    <pre>/* Standard search input */
+&lt;div class="relative"&gt;
+  &lt;span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2
+              text-outline pointer-events-none" style="font-size:16px;"&gt;search&lt;/span&gt;
+  &lt;input type="search"
+    placeholder="Search..."
+    class="w-full h-9 pl-8 pr-8 bg-surface-low border border-outline-var
+           rounded-lg text-sm focus:border-rh-gold focus:ring-2 focus:ring-rh-gold/20
+           focus:outline-none"
+    oninput="toggleClear(this)"/&gt;
+  &lt;button id="clear-btn" onclick="clearSearch()" style="display:none;"
+    class="absolute right-2 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"&gt;
+    &lt;span class="material-symbols-outlined" style="font-size:16px;"&gt;close&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;
+
+/* Rules:
+  ✓ search icon: left side, text-outline, 16px
+  ✓ clear button: appears only when input has value
+  ✓ shape: rounded-lg (not rounded-full except standalone search bars)
+  ✓ height: h-9 (36px) compact / h-10 (40px) standard
+  ✓ focus: gold border + gold ring
+  ✓ icon turns text-rh-navy when input has value */</pre>
+  </section>
+</main>
+
+<script>
+// Doc nav scroll highlighting
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.doc-nav-item');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 60) current = s.id; });
+  navItems.forEach(n => { n.classList.toggle('active', n.getAttribute('href') === '#' + current); });
+});
+navItems.forEach(n => { n.addEventListener('click', () => { navItems.forEach(x => x.classList.remove('active')); n.classList.add('active'); }); });
+
+// Slide-over demo
+function openDemoSlideOver() {
+  document.getElementById('demo-slideover').style.transform = 'translateX(0)';
+  document.getElementById('demo-overlay').style.opacity = '1';
+  document.getElementById('demo-overlay').style.pointerEvents = 'all';
+}
+function closeDemoSlideOver() {
+  document.getElementById('demo-slideover').style.transform = 'translateX(100%)';
+  document.getElementById('demo-overlay').style.opacity = '0';
+  document.getElementById('demo-overlay').style.pointerEvents = 'none';
+}
+
+// Tab demo
+function dsSwitchTab(n) {
+  const contents = ['Column Mapping tab content','Data Review tab content','Find & Replace tab content'];
+  document.getElementById('ds-tab-content').textContent = contents[n-1];
+  [1,2,3].forEach(i => {
+    const btn = document.getElementById('ds-tab-' + i);
+    if (i === n) {
+      btn.style.fontWeight = '600'; btn.style.color = '#0f1f3d'; btn.style.borderBottomColor = '#755b00';
+    } else {
+      btn.style.fontWeight = '400'; btn.style.color = '#45474e'; btn.style.borderBottomColor = 'transparent';
+    }
+  });
+}
+
+// Accordion demo
+function dsToggleAccordion(btn) {
+  const content = btn.nextElementSibling;
+  const chevron = btn.querySelector('.ds-chevron');
+  const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+  content.style.maxHeight = isOpen ? '0px' : content.scrollHeight + 'px';
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+
+// Toast demo
+function showDemoToast() {
+  let container = document.getElementById('ds-toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'ds-toast-container';
+    container.style.cssText = 'position:fixed;top:72px;right:16px;z-index:9000;display:flex;flex-direction:column;gap:8px;width:320px;';
+    document.body.appendChild(container);
+  }
+  const toast = document.createElement('div');
+  toast.style.cssText = 'background:white;border-radius:10px;border:1px solid #86efac;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 8px 24px rgba(15,31,61,0.10);animation:slideInToast 0.25s ease;';
+  toast.innerHTML = `<span class="material-symbols-outlined fill-icon" style="color:#166534;font-size:18px;flex-shrink:0;">check_circle</span><div style="flex:1;"><p style="font-weight:600;font-size:13px;color:#0f1f3d;margin:0 0 2px;font-family:'Inter',sans-serif;">Draft saved successfully</p><p style="font-size:12px;color:#45474e;margin:0;font-family:'Inter',sans-serif;">Your changes have been saved.</p></div><button onclick="this.parentElement.remove()" style="background:transparent;border:none;cursor:pointer;color:#75777e;padding:0;"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>`;
+  container.appendChild(toast);
+  setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4000);
+}
+
+// Add toast animation
+const toastStyle = document.createElement('style');
+toastStyle.textContent = '@keyframes slideInToast{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}} @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}} @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}';
+document.head.appendChild(toastStyle);
+
+// Keyboard: close modals with Escape
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  ['ds-modal','ds-confirm-warn','ds-confirm-danger'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+});
+
+// Close multi-select on outside click
+document.addEventListener('click', e => {
+  const dd = document.getElementById('ms-dropdown');
+  if (dd && !dd.parentElement.contains(e.target)) dd.style.display = 'none';
+});
+</script>
+</body>
+</html>

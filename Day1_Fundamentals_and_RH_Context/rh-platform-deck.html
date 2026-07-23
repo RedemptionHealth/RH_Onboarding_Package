@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Redemption Health — Platform Architecture (Tuesday Stage-Setter)</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+:root{--navy:#0f1f3d;--deep:#00071b;--gold:#755b00;--goldl:#fed977;--pg:#f7f9fe;--wh:#fff;--t1:#181c20;--t2:#45474e;--t3:#75777e;--br:#c5c6ce;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#1a1a1a;font-family:'Inter',sans-serif;color:#181c20;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;}
+.i{font-family:'Material Symbols Outlined';font-size:20px;vertical-align:middle;display:inline-block;line-height:1;}
+.if{font-family:'Material Symbols Outlined';font-variation-settings:'FILL' 1,'wght' 400;font-size:20px;vertical-align:middle;display:inline-block;line-height:1;}
+
+/* Slide container — 16:9, scaled to fit viewport */
+.deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;width:1280px;height:720px;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center center;display:none;flex-direction:column;}
+.slide.on{display:flex;}
+
+/* Slide chrome */
+.s-hd{padding:40px 60px 0;flex-shrink:0;}
+.s-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#755b00;margin-bottom:8px;}
+.s-title{font-size:36px;font-weight:800;color:#0f1f3d;line-height:1.15;margin-bottom:6px;letter-spacing:-.01em;}
+.s-sub{font-size:15px;color:#45474e;line-height:1.5;max-width:900px;}
+.s-body{flex:1;padding:30px 60px 40px;display:flex;}
+.s-ft{position:absolute;bottom:18px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#75777e;}
+.s-ft .brand{display:flex;align-items:center;gap:7px;font-weight:700;color:#0f1f3d;font-family:'Manrope',sans-serif;}
+.s-ft .brand .logo{width:18px;height:18px;background:#0f1f3d;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fed977;font-family:'Manrope',sans-serif;font-weight:800;font-size:10px;}
+.s-ft .num{color:#c5c6ce;font-weight:700;font-family:'Manrope',sans-serif;}
+
+/* Slide nav */
+.nav{position:fixed;bottom:20px;right:24px;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.85);padding:9px 16px;border-radius:100px;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.nav button{background:transparent;border:none;color:#fff;cursor:pointer;font-size:20px;padding:4px 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.nav button:hover{background:rgba(255,255,255,.15);}
+.nav button:disabled{opacity:.3;cursor:not-allowed;}
+.nav .dots{display:flex;gap:6px;}
+.nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;}
+.nav .dot.on{background:#fed977;width:24px;border-radius:100px;}
+.nav .info{color:rgba(255,255,255,.6);font-size:11px;margin:0 4px;font-family:'Manrope',sans-serif;font-weight:600;}
+
+/* SLIDE 1 specific — Group as spine */
+.spine{display:grid;grid-template-columns:300px 1fr 300px;gap:30px;height:100%;align-items:center;}
+.lens{background:#fff;border:2px solid #e5e8ed;border-radius:16px;padding:22px;position:relative;}
+.lens.quoting{border-color:#5b21b6;background:linear-gradient(135deg,#faf5ff 0%,#fff 100%);}
+.lens.servicing{border-color:#065f46;background:linear-gradient(135deg,#f0fdf4 0%,#fff 100%);}
+.lens-tag{position:absolute;top:-11px;left:18px;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+.lens.quoting .lens-tag{background:#5b21b6;color:#fff;}
+.lens.servicing .lens-tag{background:#065f46;color:#fff;}
+.lens h3{font-size:18px;font-weight:800;color:#0f1f3d;margin-bottom:4px;}
+.lens .sub{font-size:11px;color:#75777e;margin-bottom:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.lens ul{list-style:none;padding:0;margin:0;}
+.lens li{font-size:13px;color:#181c20;padding:5px 0;display:flex;align-items:flex-start;gap:7px;}
+.lens li .i{font-size:15px;flex-shrink:0;margin-top:2px;}
+.lens.quoting li .i{color:#5b21b6;}
+.lens.servicing li .i{color:#065f46;}
+.lens .users{margin-top:14px;padding-top:13px;border-top:1px solid #e5e8ed;font-size:11px;color:#75777e;}
+.lens .users strong{color:#0f1f3d;display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+
+.group-core{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+.group-circle{width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1e3a6b 0%,#0f1f3d 60%,#00071b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 20px 50px rgba(15,31,61,.35),0 0 0 8px rgba(15,31,61,.05),0 0 0 20px rgba(15,31,61,.03);position:relative;}
+.group-circle::before{content:"";position:absolute;inset:-8px;border:2px dashed #fed977;border-radius:50%;opacity:.4;animation:rotate 30s linear infinite;}
+@keyframes rotate{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.group-circle .i{font-size:36px;color:#fed977;margin-bottom:6px;}
+.group-circle .label{font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;letter-spacing:.01em;}
+.group-circle .sublabel{font-size:11px;color:#fed977;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-top:4px;}
+.group-data{margin-top:14px;font-size:11px;color:#75777e;text-align:center;line-height:1.5;}
+.group-data strong{color:#0f1f3d;font-weight:700;}
+
+.conn{position:absolute;top:50%;height:2px;background:repeating-linear-gradient(90deg,#c5c6ce 0,#c5c6ce 4px,transparent 4px,transparent 8px);width:30px;}
+.conn.left{left:-30px;}
+.conn.right{right:-30px;}
+
+/* SLIDE 2 — Roles */
+.roles-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;width:100%;}
+.role-col{background:#fff;border-radius:14px;padding:16px;border:1px solid #e5e8ed;}
+.role-col.external{background:linear-gradient(180deg,#faf5ff 0%,#fff 60%);border-color:rgba(91,33,182,.25);}
+.role-col.internal{background:linear-gradient(180deg,#f0fdf4 0%,#fff 60%);border-color:rgba(6,95,70,.25);}
+.role-col.ai{background:linear-gradient(180deg,#0f1f3d 0%,#1e3a6b 100%);color:#fff;border-color:#0f1f3d;position:relative;overflow:hidden;}
+.role-col.ai::before{content:"";position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(254,217,119,.15) 0%,transparent 70%);}
+.role-col.ai .if,.role-col.ai .i{color:#fed977;}
+.col-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:11px;display:flex;align-items:center;gap:6px;}
+.role-col.external .col-h{color:#5b21b6;}
+.role-col.internal .col-h{color:#065f46;}
+.role-col.ai .col-h{color:#fed977;}
+.role-card{padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:6px;border:1px solid #e5e8ed;}
+.role-col.ai .role-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff;}
+.role-card:last-child{margin-bottom:0;}
+.role-card .rn{font-size:12.5px;font-weight:700;color:#0f1f3d;font-family:'Manrope',sans-serif;margin-bottom:2px;display:flex;align-items:center;gap:6px;}
+.role-col.ai .role-card .rn{color:#fff;}
+.role-card .rd{font-size:10px;color:#45474e;line-height:1.38;}
+.role-col.ai .role-card .rd{color:rgba(255,255,255,.78);}
+.role-card .rp{margin-top:4px;display:flex;flex-wrap:wrap;gap:3px;}
+.role-card .rp span{font-size:8.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:#f1f4f9;color:#45474e;padding:1px 5px;border-radius:3px;}
+.role-col.ai .role-card .rp span{background:rgba(255,255,255,.08);color:#fed977;}
+
+/* SLIDE 4 — Access Matrix */
+.am-wrap{width:100%;display:flex;flex-direction:column;gap:6px;}
+.am-grid{display:grid;grid-template-columns:200px 1fr 1.15fr 1.15fr 1fr;gap:7px;align-items:stretch;}
+.am-head{margin-bottom:3px;}
+.am-corner{padding:9px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#75777e;display:flex;align-items:flex-end;}
+.am-surface{padding:8px 10px;border-radius:9px;text-align:center;}
+.am-surface.am-quoting{background:linear-gradient(135deg,#faf5ff 0%,#fff 100%);border:1px solid rgba(91,33,182,.25);}
+.am-surface.am-crm-impl{background:linear-gradient(135deg,#eff6ff 0%,#fff 100%);border:1px solid rgba(30,64,175,.25);}
+.am-surface.am-crm-live{background:linear-gradient(135deg,#f0fdf4 0%,#fff 100%);border:1px solid rgba(6,95,70,.25);}
+.am-surface.am-crm-reports{background:linear-gradient(135deg,#faf5ff 0%,#fff 100%);border:1px solid rgba(124,58,237,.25);}
+.am-surface-icon{margin-bottom:2px;}
+.am-surface-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:12px;color:#0f1f3d;margin-bottom:2px;line-height:1.15;}
+.am-surface-desc{font-size:9px;color:#45474e;line-height:1.35;}
+
+.am-section-h{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:4px 11px;border-radius:6px;margin:5px 0 1px;display:inline-block;}
+.am-section-h.external{background:rgba(91,33,182,.1);color:#5b21b6;}
+.am-section-h.internal{background:rgba(6,95,70,.1);color:#065f46;}
+
+.am-role{padding:7px 10px;background:#fff;border:1px solid #e5e8ed;border-radius:7px;font-size:11px;font-weight:600;color:#0f1f3d;display:flex;align-items:center;gap:5px;line-height:1.25;}
+.am-rolesub{font-size:9px;color:#75777e;font-weight:500;font-style:italic;}
+
+.am-cell{padding:7px 9px;border-radius:7px;font-size:10px;line-height:1.35;display:flex;align-items:center;gap:5px;font-weight:500;}
+.am-cell.yes{background:linear-gradient(135deg,#f0fdf4 0%,#fff 100%);border:1px solid #bbf7d0;color:#065f46;}
+.am-cell.yes .i{color:#065f46;}
+.am-cell.partial{background:linear-gradient(135deg,#fffbeb 0%,#fff 100%);border:1px solid #fde68a;color:#92400e;}
+.am-cell.partial .i{color:#92400e;}
+.am-cell.no{background:#fafafa;border:1px solid #e5e8ed;color:#9ca3af;}
+.am-cell.no .i{color:#9ca3af;}
+.am-cell.tbd{background:linear-gradient(135deg,#fff 0%,#fffbeb 100%);border:2px dashed #fed977;color:#755b00;font-weight:700;}
+.am-cell.tbd .i{color:#755b00;}
+
+.am-callout{margin-top:7px;padding:9px 13px;background:linear-gradient(135deg,#fffbeb 0%,#fff 100%);border:1px solid #fed977;border-radius:9px;font-size:10.5px;color:#0f1f3d;display:flex;gap:9px;align-items:center;line-height:1.4;}
+
+/* SLIDE 3 — Lifecycle &amp; Transitions (consolidated) */
+.lf-wrap{width:100%;display:flex;flex-direction:column;gap:14px;}
+.lf-flow{display:flex;align-items:stretch;gap:0;width:100%;}
+.lf-stage{flex:0 0 auto;width:135px;background:#fff;border:2px solid var(--c,#6b7280);border-radius:12px;padding:11px 9px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 2px 8px rgba(15,31,61,.06);}
+.lf-icon{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--c) 10%,#fff);display:flex;align-items:center;justify-content:center;margin-bottom:6px;}
+.lf-icon .if{font-size:22px;color:var(--c);}
+.lf-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:14px;color:var(--c);margin-bottom:6px;letter-spacing:-.01em;}
+.lf-meta{font-size:10px;color:#45474e;line-height:1.4;width:100%;text-align:left;padding:3px 0;border-top:1px dashed #e5e8ed;}
+.lf-meta:nth-of-type(1){border-top:none;padding-top:0;}
+.lf-meta strong{color:#0f1f3d;font-weight:700;}
+.lf-stage-note{font-size:8.5px;color:#5b21b6;font-style:italic;line-height:1.3;margin-top:6px;padding:4px 6px;background:rgba(91,33,182,.06);border-radius:5px;text-align:center;}
+
+.lf-trans{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:0 4px;position:relative;min-width:0;}
+.lf-trans-arrow{height:2px;background:repeating-linear-gradient(90deg,#c5c6ce 0,#c5c6ce 4px,transparent 4px,transparent 8px);position:relative;margin:0 0 6px 0;}
+.lf-trans-arrow::after{content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);border-left:7px solid #c5c6ce;border-top:5px solid transparent;border-bottom:5px solid transparent;}
+.lf-trans-card{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 8%,#fff) 0%,#fff 100%);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:8px;padding:7px 9px;}
+.lf-trans-trigger{font-size:10.5px;color:var(--c);line-height:1.35;display:flex;align-items:center;gap:5px;margin-bottom:3px;font-weight:600;}
+.lf-trans-trigger strong{font-weight:800;}
+.lf-trans-action{font-size:9.5px;color:#45474e;line-height:1.4;}
+
+.lf-callout{padding:10px 14px;background:linear-gradient(135deg,#f7f9fe 0%,#fff 100%);border:1px solid #c5c6ce;border-radius:10px;font-size:11.5px;color:#0f1f3d;display:flex;gap:10px;align-items:center;line-height:1.45;}
+
+
+/* SLIDE 5 — Open Questions */
+.oq-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;align-content:start;}
+.oq-card{display:flex;gap:12px;padding:13px 14px;background:#fff;border:1px solid #e5e8ed;border-radius:10px;border-left:4px solid #fed977;}
+.oq-num{font-family:'Manrope',sans-serif;font-weight:800;font-size:22px;color:#fed977;line-height:1;flex-shrink:0;width:34px;}
+.oq-content{flex:1;}
+.oq-content h3{font-size:14px;font-weight:800;color:#0f1f3d;margin-bottom:6px;line-height:1.25;}
+.oq-context{font-size:10.5px;color:#45474e;line-height:1.45;margin-bottom:6px;}
+.oq-q{font-size:11.5px;color:#0f1f3d;line-height:1.45;padding:7px 9px;background:linear-gradient(135deg,#fffbeb 0%,#fff 100%);border-left:2px solid #fed977;border-radius:4px;margin-bottom:6px;}
+.oq-owner{font-size:10px;color:#75777e;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  SLIDE 1 — The Fundamental Structure                 ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="slide on" id="s1">
+  <div class="s-hd">
+    <div class="s-eyebrow">The Platform · Fundamental Structure</div>
+    <h1 class="s-title">One Group. Two lenses. One data model.</h1>
+    <p class="s-sub">Everything in the Redemption Health platform — the quoting tool, the operations CRM, the AI agents — orbits around a single record: <strong>the Group</strong>. Brokers, underwriters, and carriers see it through a Quoting lens. Account Executives and Account Managers see the same Group through a Servicing lens. Same data. Same source of truth. Different views, sized to the job at hand.</p>
+  </div>
+  <div class="s-body">
+    <div class="spine">
+      <!-- LEFT: Quoting lens -->
+      <div class="lens quoting">
+        <span class="lens-tag">Quoting Lens</span>
+        <h3>RFP-centric</h3>
+        <div class="sub">Driven by Quote Life events</div>
+        <ul>
+          <li><span class="i">request_quote</span> Quote requests &amp; submissions</li>
+          <li><span class="i">calculate</span> Underwriter pricing &amp; reviews</li>
+          <li><span class="i">compare</span> Carrier responses &amp; comparisons</li>
+          <li><span class="i">verified</span> Sold / Declined decisions</li>
+        </ul>
+        <div class="users">
+          <strong>Users</strong>
+          Broker · Underwriter · Carrier
+        </div>
+        <div class="conn right"></div>
+      </div>
+
+      <!-- CENTER: The Group -->
+      <div class="group-core">
+        <div class="group-circle">
+          <span class="if">business</span>
+          <div class="label">THE GROUP</div>
+          <div class="sublabel">Single Source of Truth</div>
+        </div>
+        <div class="group-data">
+          <strong>Census · Plan Design · Vendors · Claims · Contacts</strong><br>
+          Tasks · Emails · Calls · Documents · Activity Timeline
+        </div>
+      </div>
+
+      <!-- RIGHT: Servicing lens -->
+      <div class="lens servicing">
+        <div class="conn left"></div>
+        <span class="lens-tag">Servicing Lens</span>
+        <h3>Group-centric</h3>
+        <div class="sub">Driven by Relationship Life events</div>
+        <ul>
+          <li><span class="if">support_agent</span> Day-to-day account work</li>
+          <li><span class="if">monitoring</span> Claims &amp; stewardship</li>
+          <li><span class="if">autorenew</span> Renewal cadence</li>
+          <li><span class="if">smart_toy</span> AI Account Manager actions</li>
+        </ul>
+        <div class="users">
+          <strong>Users</strong>
+          Account Executive · Account Manager (human or AI) · Operations Lead
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-ft">
+    <div class="brand"><span class="logo">R</span> Redemption Health · Platform Vision</div>
+    <span class="num">01 / 05</span>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  SLIDE 2 — The Roles                                 ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="slide" id="s2">
+  <div class="s-hd">
+    <div class="s-eyebrow">The Platform · Roles</div>
+    <h1 class="s-title">Who works in the platform — and how it scales.</h1>
+    <p class="s-sub">Three role categories. <strong>External</strong> roles are the people we transact with — they don't change. <strong>Internal</strong> roles are the RH team servicing the book — these grow as we hire. <strong>AI Agents</strong> are the scaling lever — every new Account Executive gets paired with an AI Account Manager, so we add capacity without proportional headcount.</p>
+  </div>
+  <div class="s-body">
+    <div class="roles-grid">
+      <!-- EXTERNAL -->
+      <div class="role-col external">
+        <div class="col-h"><span class="if" style="font-size:14px;">handshake</span> External · Broker companies</div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#5b21b6;">handshake</span> Broker</div>
+          <div class="rd">Brings new prospects to RH. Submits the initial quote.</div>
+          <div class="rp"><span>Sentinel</span><span>+ future broker companies</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#5b21b6;">supervisor_account</span> Account Executive</div>
+          <div class="rd">Manages the relationship, owns renewals, growth. Company-level access — sees all quotes across their broker company.</div>
+          <div class="rp"><span>Sentinel AE</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#5b21b6;">support_agent</span> Account Manager</div>
+          <div class="rd">Day-to-day: enters quotes on behalf of the broker. Individual-level access — sees only the quotes they entered.</div>
+          <div class="rp"><span>Sentinel AM</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#5b21b6;">verified</span> Carrier</div>
+          <div class="rd">Quotes stop-loss layers in response to RFPs. Skyward, Evolution Risk, Stealth Partner, etc.</div>
+          <div class="rp"><span>Skyward</span><span>Evolution Risk</span><span>+ others</span></div>
+        </div>
+        <div style="margin-top:9px;padding:9px;background:rgba(91,33,182,.06);border:1px dashed rgba(91,33,182,.25);border-radius:7px;font-size:9.5px;color:#5b21b6;line-height:1.4;">
+          <strong>Sub-Agents</strong> — producing agents who refer business to RH but don't log in. Managed as records, not platform users.
+        </div>
+      </div>
+
+      <!-- INTERNAL -->
+      <div class="role-col internal">
+        <div class="col-h"><span class="if" style="font-size:14px;">business_center</span> Internal · RH staff</div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#065f46;">handshake</span> Broker (RH)</div>
+          <div class="rd">Brings new prospects in. RH brokers source the relationship and submit the initial quote. Mirrors the External Broker role, but for RH-originated business.</div>
+          <div class="rp"><span>Daniel</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#065f46;">supervisor_account</span> Account Executive</div>
+          <div class="rd">Manages the account post-quote: relationship continuity, renewals, growth. Today: Company-level access in the quoting tool — sees everything across the broker company.</div>
+          <div class="rp"><span>Daniel</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#065f46;">support_agent</span> Account Manager</div>
+          <div class="rd">Day-to-day execution: enters quotes on behalf of brokers, manages tasks, emails, vendor coordination. Today: Individual-level access — sees only the quotes they entered.</div>
+          <div class="rp"><span>Anna</span><span>William Schaefer</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#065f46;">calculate</span> Underwriter</div>
+          <div class="rd">Prices submissions, sets rates, approves or declines. Today: Josh through Alpine (his consulting entity).</div>
+          <div class="rp"><span>Josh · Alpine</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;color:#065f46;">insights</span> Operations Lead / Owner</div>
+          <div class="rd">Portfolio oversight across all groups, all stages. Watches the book.</div>
+          <div class="rp"><span>Daniel (Owner)</span><span>Kevin Schlotman</span></div>
+        </div>
+        <div style="margin-top:9px;padding:9px;background:#fffbeb;border:1px dashed #fde68a;border-radius:7px;font-size:9.5px;color:#92400e;line-height:1.4;">
+          <strong>Note on AE vs AM today:</strong> we don't have separate role objects yet. AE/AM distinction is currently expressed through access levels (Company vs Individual) on the existing Broker role.
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="role-col ai">
+        <div class="col-h"><span class="if" style="font-size:14px;">smart_toy</span> AI Agents · The scaling lever</div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;">smart_toy</span> AI Account Manager</div>
+          <div class="rd">Paired with each AE. Handles routine AM work: drafting emails, logging activity, vendor coordination, stewardship prep.</div>
+          <div class="rp"><span>1 per AE</span><span>Trained on AM playbook</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;">flag</span> Claims Watch Agent</div>
+          <div class="rd">Monitors claims feeds. Flags high claims, loss ratio drift, reconciliation mismatches. Watches every Live group 24/7.</div>
+          <div class="rp"><span>Portfolio-wide</span></div>
+        </div>
+        <div class="role-card">
+          <div class="rn"><span class="if" style="font-size:16px;">autorenew</span> Renewal Agent</div>
+          <div class="rd">Triggers at T-120 days. Pulls experience, drafts renewal brief, generates RFP. Hands to AE at T-90.</div>
+          <div class="rp"><span>Per-group</span><span>Calendar-driven</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-ft">
+    <div class="brand"><span class="logo">R</span> Redemption Health · Platform Vision</div>
+    <span class="num">02 / 05</span>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  SLIDE 3 — Lifecycle & Transitions                   ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="slide" id="s3">
+  <div class="s-hd">
+    <div class="s-eyebrow">The Platform · Lifecycle &amp; Transitions</div>
+    <h1 class="s-title">A Group moves through five stages. The platform handles the transitions automatically.</h1>
+    <p class="s-sub">Each stage has a primary owner and an active surface. Each transition is triggered by a real action someone takes — or by the calendar. Nobody manages the state machine — it manages itself.</p>
+  </div>
+  <div class="s-body">
+    <div class="lf-wrap">
+
+      <!-- Stage + Transition flow -->
+      <div class="lf-flow">
+
+        <!-- PROSPECT -->
+        <div class="lf-stage" style="--c:#6b7280;">
+          <div class="lf-icon"><span class="if">person_add</span></div>
+          <div class="lf-name">Prospect</div>
+          <div class="lf-meta"><strong>Owner:</strong> Broker</div>
+          <div class="lf-meta"><strong>Surface:</strong> CRM</div>
+        </div>
+
+        <!-- Transition 1 -->
+        <div class="lf-trans">
+          <div class="lf-trans-arrow"></div>
+          <div class="lf-trans-card" style="--c:#5b21b6;">
+            <div class="lf-trans-trigger"><span class="if" style="font-size:13px;">touch_app</span> AE clicks <strong>Start Quote</strong></div>
+            <div class="lf-trans-action">Platform spawns RFP · assigns UW · activates Quote tab</div>
+          </div>
+        </div>
+
+        <!-- QUOTING -->
+        <div class="lf-stage" style="--c:#5b21b6;">
+          <div class="lf-icon"><span class="if">request_quote</span></div>
+          <div class="lf-name">Quoting</div>
+          <div class="lf-meta"><strong>Owner:</strong> AM + UW</div>
+          <div class="lf-meta"><strong>Surface:</strong> Quoting Tool</div>
+          <div class="lf-stage-note">External brokers also enter here directly — no Prospect stage</div>
+        </div>
+
+        <!-- Transition 2 -->
+        <div class="lf-trans">
+          <div class="lf-trans-arrow"></div>
+          <div class="lf-trans-card" style="--c:#1e40af;">
+            <div class="lf-trans-trigger"><span class="if" style="font-size:13px;">verified</span> Quote <strong>binds</strong></div>
+            <div class="lf-trans-action">Platform spawns Implementation checklist · grants broker scoped CRM access</div>
+          </div>
+        </div>
+
+        <!-- IMPLEMENTING -->
+        <div class="lf-stage" style="--c:#1e40af;">
+          <div class="lf-icon"><span class="if">construction</span></div>
+          <div class="lf-name">Implementing</div>
+          <div class="lf-meta"><strong>Owner:</strong> RH AM<br><span style="font-size:9px;color:#75777e;">+ broker co-drives</span></div>
+          <div class="lf-meta"><strong>Surface:</strong> CRM · Implementation</div>
+        </div>
+
+        <!-- Transition 3 -->
+        <div class="lf-trans">
+          <div class="lf-trans-arrow"></div>
+          <div class="lf-trans-card" style="--c:#065f46;">
+            <div class="lf-trans-trigger"><span class="if" style="font-size:13px;">check_circle</span> Enrollment complete · <strong>go-live</strong></div>
+            <div class="lf-trans-action">Platform activates Live Ops · AI Account Manager begins work</div>
+          </div>
+        </div>
+
+        <!-- LIVE -->
+        <div class="lf-stage" style="--c:#065f46;">
+          <div class="lf-icon"><span class="if">monitoring</span></div>
+          <div class="lf-name">Live</div>
+          <div class="lf-meta"><strong>Owner:</strong> AM (AI)</div>
+          <div class="lf-meta"><strong>Surface:</strong> CRM · Live Ops</div>
+        </div>
+
+        <!-- Transition 4 -->
+        <div class="lf-trans">
+          <div class="lf-trans-arrow"></div>
+          <div class="lf-trans-card" style="--c:#d97706;">
+            <div class="lf-trans-trigger"><span class="if" style="font-size:13px;">schedule</span> <strong>T-120 days</strong></div>
+            <div class="lf-trans-action">Renewal Agent wakes · drafts new RFP from experience · notifies AE + broker</div>
+          </div>
+        </div>
+
+        <!-- RENEWAL -->
+        <div class="lf-stage" style="--c:#d97706;">
+          <div class="lf-icon"><span class="if">autorenew</span></div>
+          <div class="lf-name">Renewal</div>
+          <div class="lf-meta"><strong>Owner:</strong> AE</div>
+          <div class="lf-meta"><strong>Surface:</strong> Quoting Tool</div>
+        </div>
+
+      </div>
+
+      <!-- Bottom callout -->
+      <div class="lf-callout">
+        <span class="if" style="color:#0f1f3d;font-size:18px;flex-shrink:0;">auto_awesome</span>
+        <span><strong>The key idea:</strong> people just do their work. The platform handles every transition — it spawns the next surface, notifies the right people, activates the right agents. This is what we get from owning the platform end-to-end.</span>
+      </div>
+
+    </div>
+  </div>
+  <div class="s-ft">
+    <div class="brand"><span class="logo">R</span> Redemption Health · Platform Vision</div>
+    <span class="num">03 / 05</span>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  SLIDE 4 — Access Matrix (who sees what)             ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="slide" id="s4">
+  <div class="s-hd">
+    <div class="s-eyebrow">The Platform · Access Model</div>
+    <h1 class="s-title">The CRM isn't one thing. It's modules with their own access controls.</h1>
+    <p class="s-sub">Every role accesses the platform through one or more surfaces. The <strong>Quoting Tool</strong> is one. The <strong>CRM</strong> is three modules — Implementation, Live Operations, Reports — each independently access-controlled. External brokers can co-drive their group's Implementation alongside RH, while RH retains exclusive control of Live Operations and portfolio Reports.</p>
+  </div>
+  <div class="s-body">
+    <div class="am-wrap">
+
+      <!-- Header row -->
+      <div class="am-grid am-head">
+        <div class="am-corner">Role</div>
+        <div class="am-surface am-quoting">
+          <div class="am-surface-icon"><span class="if" style="color:#5b21b6;font-size:16px;">request_quote</span></div>
+          <div class="am-surface-name">Quoting Tool</div>
+          <div class="am-surface-desc">RFP · pricing · proposals</div>
+        </div>
+        <div class="am-surface am-crm-impl">
+          <div class="am-surface-icon"><span class="if" style="color:#1e40af;font-size:16px;">construction</span></div>
+          <div class="am-surface-name">CRM · Implementation</div>
+          <div class="am-surface-desc">Phases · BAAs · TPA/PBM setup · enrollment</div>
+        </div>
+        <div class="am-surface am-crm-live">
+          <div class="am-surface-icon"><span class="if" style="color:#065f46;font-size:16px;">monitoring</span></div>
+          <div class="am-surface-name">CRM · Live Operations</div>
+          <div class="am-surface-desc">Tasks · claims · service · stewardship</div>
+        </div>
+        <div class="am-surface am-crm-reports">
+          <div class="am-surface-icon"><span class="if" style="color:#7c3aed;font-size:16px;">bar_chart</span></div>
+          <div class="am-surface-name">CRM · Reports</div>
+          <div class="am-surface-desc">Portfolio · loss-ratio · conversion</div>
+        </div>
+      </div>
+
+      <!-- External rows -->
+      <div class="am-section-h external">External</div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#5b21b6;">handshake</span> Broker</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Submits RFPs</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+      </div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#5b21b6;">supervisor_account</span> Account Executive <span class="am-rolesub">(broker)</span></div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Company-level</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Own groups · co-drive with RH</div>
+        <div class="am-cell tbd"><span class="i" style="font-size:13px;">help</span> <strong>TBD</strong></div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+      </div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#5b21b6;">support_agent</span> Account Manager <span class="am-rolesub">(broker)</span></div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Individual-level</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Own groups · co-drive with RH</div>
+        <div class="am-cell tbd"><span class="i" style="font-size:13px;">help</span> <strong>TBD</strong></div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+      </div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#5b21b6;">verified</span> Carrier</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Their RFPs only</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+      </div>
+
+      <!-- Internal rows -->
+      <div class="am-section-h internal">Internal · RH staff</div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#065f46;">supervisor_account</span> AE / AM / Broker (RH)</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Scoped to RH</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> All RH groups · drives</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> All RH groups</div>
+        <div class="am-cell partial"><span class="i" style="font-size:13px;">remove_circle</span> Own book only</div>
+      </div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#065f46;">calculate</span> Underwriter <span class="am-rolesub">(Josh · Alpine)</span></div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Queue · pricing</div>
+        <div class="am-cell partial"><span class="i" style="font-size:13px;">remove_circle</span> Read-only</div>
+        <div class="am-cell partial"><span class="i" style="font-size:13px;">remove_circle</span> Read-only · claims context</div>
+        <div class="am-cell no"><span class="i" style="font-size:13px;">block</span> —</div>
+      </div>
+
+      <div class="am-grid">
+        <div class="am-role"><span class="if" style="font-size:14px;color:#065f46;">insights</span> Ops Lead · Owner <span class="am-rolesub">(Kevin · Daniel)</span></div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> All quotes</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> All groups</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> All groups</div>
+        <div class="am-cell yes"><span class="i" style="font-size:13px;">check_circle</span> Full portfolio</div>
+      </div>
+
+      <!-- Callout -->
+      <div class="am-callout">
+        <span class="if" style="color:#755b00;font-size:18px;flex-shrink:0;">flag</span>
+        <span><strong style="color:#755b00;">Working model:</strong> external broker partners (e.g. Sentinel) co-drive Implementation alongside RH on <em>their own groups</em>, with module-level ACLs controlling scope. Live Operations access is the open question — Sentinel is client-facing during service, but RH owns claims, captive reconciliation, and stewardship reporting. See Open Question #1.</span>
+      </div>
+
+    </div>
+  </div>
+  <div class="s-ft">
+    <div class="brand"><span class="logo">R</span> Redemption Health · Platform Vision</div>
+    <span class="num">04 / 05</span>
+  </div>
+</div>
+
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  SLIDE 5 — Open Questions for the Team               ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="slide" id="s5">
+  <div class="s-hd">
+    <div class="s-eyebrow">The Platform · Open Questions</div>
+    <h1 class="s-title">Three questions for the team to weigh in on.</h1>
+    <p class="s-sub">The architecture is clear. These are the design and policy questions where I want the team's input before we start building the next phase. We don't need answers today — but we need to start the conversation.</p>
+  </div>
+  <div class="s-body">
+    <div class="oq-grid">
+
+      <div class="oq-card">
+        <div class="oq-num">01</div>
+        <div class="oq-content">
+          <h3>External broker access to Live Operations</h3>
+          <div class="oq-context"><strong>Context:</strong> Working model — external brokers (e.g. Sentinel) co-drive Implementation alongside RH on their own groups, with scoped CRM access. Implementation access is settled. The open question is what happens once the group goes Live.</div>
+          <div class="oq-q">During Live, RH owns claims processing, captive reconciliation, and stewardship. But Sentinel is still client-facing — handling member inquiries, vendor escalations, plan-design conversations. <strong>What does Sentinel need access to in the Live Operations module — tasks, communications, claims summaries, all of it, scoped to their groups?</strong> Conversation to have directly with Sentinel.</div>
+          <div class="oq-owner">Owner of decision: <strong>Daniel + Kevin + Sentinel input</strong></div>
+        </div>
+      </div>
+
+      <div class="oq-card">
+        <div class="oq-num">02</div>
+        <div class="oq-content">
+          <h3>Sub-agent commission &amp; reporting</h3>
+          <div class="oq-context"><strong>Context:</strong> Sub-agents refer business to RH but don't log in. Today they're CRM records, not platform users (per NextAgency framing).</div>
+          <div class="oq-q">Do sub-agents need any reporting view — even just a quarterly statement of their commission and active groups? If yes, that's a small portal we'd need to build. If no, statements go out via email/PDF.</div>
+          <div class="oq-owner">Owner of decision: <strong>Kevin + Daniel</strong></div>
+        </div>
+      </div>
+
+      <div class="oq-card">
+        <div class="oq-num">03</div>
+        <div class="oq-content">
+          <h3>External broker — quote-only vs full lifecycle</h3>
+          <div class="oq-context"><strong>Context:</strong> Today's plan: external broker submits, quote binds, RH services the Group. But some external brokers may want quote-only (they place stop-loss with us, service the client themselves).</div>
+          <div class="oq-q">Do we support a "quote-only, no RH servicing" path for external brokers who don't want us in the relationship? Or is captive-program enrollment always all-or-nothing — bind into RH means RH services?</div>
+          <div class="oq-owner">Owner of decision: <strong>Daniel + Josh</strong></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="s-ft">
+    <div class="brand"><span class="logo">R</span> Redemption Health · Platform Vision</div>
+    <span class="num">05 / 05</span>
+  </div>
+</div>
+
+</div>
+
+<!-- Slide nav -->
+<div class="nav">
+  <button onclick="prev()" id="bp" aria-label="Previous"><span class="i" style="font-size:22px;">chevron_left</span></button>
+  <div class="dots">
+    <div class="dot on" onclick="go(1)"></div>
+    <div class="dot" onclick="go(2)"></div>
+    <div class="dot" onclick="go(3)"></div>
+    <div class="dot" onclick="go(4)"></div>
+    <div class="dot" onclick="go(5)"></div>
+  </div>
+  <span class="info" id="info">1 / 5</span>
+  <button onclick="next()" id="bn" aria-label="Next"><span class="i" style="font-size:22px;">chevron_right</span></button>
+  <span style="width:1px;height:18px;background:rgba(255,255,255,.15);"></span>
+  <button onclick="toggleFs()" aria-label="Fullscreen"><span class="i" style="font-size:18px;">fullscreen</span></button>
+</div>
+
+<script>
+let cur = 1;
+const total = 5;
+function go(n){
+  cur = Math.max(1, Math.min(total, n));
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on', i===cur-1));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on', i===cur-1));
+  document.getElementById('info').textContent = cur + ' / ' + total;
+  document.getElementById('bp').disabled = cur===1;
+  document.getElementById('bn').disabled = cur===total;
+}
+function next(){go(cur+1);}
+function prev(){go(cur-1);}
+function toggleFs(){
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen();}
+  else{document.exitFullscreen();}
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown') next();
+  else if(e.key==='ArrowLeft'||e.key==='PageUp') prev();
+  else if(e.key==='Home') go(1);
+  else if(e.key==='End') go(total);
+  else if(e.key==='f') toggleFs();
+});
+
+// Scale slides to fit viewport
+function fit(){
+  const sw = 1280, sh = 720;
+  const ww = window.innerWidth, wh = window.innerHeight - 60; // leave room for nav
+  const scale = Math.min(ww/sw, wh/sh, 1);
+  document.querySelectorAll('.slide').forEach(s=>s.style.setProperty('--scale', scale));
+}
+window.addEventListener('resize', fit);
+fit();
+</script>
+
+</body>
+</html>

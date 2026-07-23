@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RH CRM — Shell · Groups</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+  :root{--navy:#0f1f3d;--deep:#00071b;--gold:#755b00;--goldl:#fed977;--pg:#f7f9fe;--plow:#f1f4f9;--pmid:#ebeef3;--phigh:#e5e8ed;--wh:#fff;--t1:#181c20;--t2:#45474e;--t3:#75777e;--br:#c5c6ce;--card:0 2px 8px rgba(15,31,61,.07),0 0 1px rgba(15,31,61,.08);--elev:0 8px 24px rgba(15,31,61,.10),0 0 1px rgba(15,31,61,.06);}
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{font-family:'Inter',sans-serif;background:var(--pg);color:var(--t1);display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+  h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0;}
+  .i{font-family:'Material Symbols Outlined';font-weight:normal;line-height:1;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-size:20px;vertical-align:middle;display:inline-block;}
+  .if{font-family:'Material Symbols Outlined';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;line-height:1;white-space:nowrap;direction:ltr;vertical-align:middle;display:inline-block;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ── TOPBAR ── */
+  #topbar{height:56px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;}
+  .logo-mark{width:28px;height:28px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  #breadcrumb{display:flex;align-items:center;gap:5px;font-size:13px;}
+
+  /* ── SUBNAV ── */
+  #subnav{height:44px;background:#fff;border-bottom:1px solid var(--phigh);display:flex;align-items:stretch;padding:0 24px;flex-shrink:0;gap:0;}
+  .sn{display:flex;align-items:center;gap:5px;padding:0 13px;font-size:13px;font-weight:500;color:var(--t3);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all .12s;}
+  .sn:hover{color:var(--navy);}
+  .sn.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:600;}
+  .sn .i{font-size:16px;}
+  .navpill{background:var(--goldl);color:var(--gold);font-size:10px;font-weight:700;padding:1px 6px;border-radius:100px;margin-left:2px;}
+  .navpill-red{background:#fee2e2;color:#dc2626;}
+
+  /* ── MAIN / SCREENS ── */
+  #main{flex:1;overflow-y:auto;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* badges */
+  .bd{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700;white-space:nowrap;}
+  .bd-prospect{background:#f3f4f6;color:#374151;}
+  .bd-qualified{background:#e0f2fe;color:#0369a1;}
+  .bd-quoted{background:#ede9fe;color:#5b21b6;}
+  .bd-won{background:#dcfce7;color:#15803d;}
+  .bd-implementing{background:#dbeafe;color:#1e40af;}
+  .bd-live{background:#d1fae5;color:#065f46;}
+  .bd-renewal{background:#fef3c7;color:#92400e;}
+  .bd-amber{background:#fef3c7;color:#92400e;}
+  .bd-gray{background:#f3f4f6;color:#374151;}
+
+  .card{background:#fff;border-radius:12px;box-shadow:var(--card);}
+  .av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Manrope',sans-serif;flex-shrink:0;}
+  .btn-navy{padding:8px 16px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px;}
+  .btn-navy:hover{background:var(--deep);}
+  .btn-outline{padding:7px 13px;background:#fff;color:var(--t2);border:1px solid var(--br);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:5px;}
+  .btn-outline:hover{border-color:var(--navy);color:var(--navy);}
+
+  /* groups table */
+  table{width:100%;border-collapse:collapse;}
+  thead th{text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);padding:9px 14px;border-bottom:1px solid var(--phigh);white-space:nowrap;}
+  tbody td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--plow);color:var(--t2);}
+  tbody tr{cursor:pointer;}
+  tbody tr:hover{background:var(--plow);}
+
+  .chip{padding:4px 11px;border:1px solid var(--br);border-radius:100px;font-size:11px;font-weight:600;color:var(--t2);background:#fff;cursor:pointer;}
+  .chip:hover{border-color:var(--navy);color:var(--navy);}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+  /* group record tabs */
+  .tab-bar{display:flex;gap:2px;overflow-x:auto;}
+  .tab{padding:11px 14px;font-size:13px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;}
+  .tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+  .tab:hover:not(.active){color:var(--t2);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;}
+  .kv span:first-child{color:var(--t3);}
+  .kv span:last-child{color:var(--t1);font-weight:500;}
+
+  /* stub treatment */
+  .stub-screen{max-width:640px;margin:64px auto;text-align:center;padding:40px;}
+  .stub-screen .ic{width:56px;height:56px;border-radius:14px;background:var(--pmid);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+  .tab-stub{padding:48px 24px;text-align:center;color:var(--t3);}
+  .tab-stub .ic{width:48px;height:48px;border-radius:12px;background:var(--pmid);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+  .story-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);background:#fff7e6;border:1px solid var(--goldl);padding:3px 9px;border-radius:100px;margin-top:10px;}
+
+  .lk{font-size:11px;color:var(--gold);font-weight:600;background:transparent;border:none;cursor:pointer;font-family:'Inter';display:inline-flex;align-items:center;gap:3px;padding:0;}
+  .lk:hover{text-decoration:underline;}
+  .fl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin-bottom:5px;}
+  .fs2{width:100%;height:37px;padding:0 28px 0 11px;background:var(--plow);border:1px solid var(--br);border-radius:8px;font-family:'Inter';font-size:13px;color:var(--t1);appearance:none;cursor:pointer;}
+  .fs2:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(117,91,0,.18);background:#fff;}
+  .sel-wrap{position:relative;}
+  .sel-wrap::after{content:'expand_more';font-family:'Material Symbols Outlined';position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--t3);pointer-events:none;}
+  .modal-scrim{position:fixed;inset:0;background:rgba(15,31,61,.45);z-index:100;display:none;align-items:center;justify-content:center;}
+  .modal-scrim.on{display:flex;}
+  .modal{width:500px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:var(--elev);overflow:hidden;}
+  .modal-hd{background:var(--navy);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;}
+  .modal-body{padding:20px 22px;max-height:62vh;overflow-y:auto;}
+  .modal-foot{padding:14px 22px;border-top:1px solid var(--phigh);display:flex;gap:10px;justify-content:flex-end;background:var(--pg);}
+  .ok-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:11px 13px;}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:var(--elev);opacity:0;transition:all .25s;z-index:120;display:flex;align-items:center;gap:8px;}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TOPBAR (shell) ═══════════════ -->
+<div id="topbar">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="logo-mark"><span class="if" style="color:#fff;font-size:15px;">health_and_safety</span></div>
+      <span style="color:#fff;font-family:'Manrope',sans-serif;font-weight:800;font-size:14px;">Redemption Health</span>
+    </div>
+    <div style="width:1px;height:18px;background:rgba(255,255,255,.15);"></div>
+    <div id="breadcrumb">
+      <span style="color:rgba(255,255,255,.4);">Operations</span>
+      <span class="i" style="font-size:14px;color:rgba(255,255,255,.25);">chevron_right</span>
+      <span id="bc-current" style="color:#fff;font-weight:500;">Groups</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <div style="position:relative;margin-right:4px;">
+      <span class="i" style="position:absolute;left:9px;top:8px;font-size:15px;color:rgba(255,255,255,.3);pointer-events:none;">search</span>
+      <input placeholder="Search groups, contacts, documents…" style="width:230px;height:31px;padding:0 10px 0 30px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:8px;font-size:12px;color:#fff;font-family:'Inter',sans-serif;"/>
+    </div>
+    <div style="background:rgba(117,91,0,.25);border:1px solid rgba(254,217,119,.3);border-radius:100px;padding:3px 10px;font-size:10px;font-weight:700;color:var(--goldl);">OPERATIONS</div>
+    <button style="position:relative;padding:7px;color:rgba(255,255,255,.45);background:transparent;border:none;cursor:pointer;border-radius:50%;">
+      <span class="i" style="font-size:19px;">notifications</span>
+      <span style="position:absolute;top:7px;right:7px;width:6px;height:6px;background:#dc2626;border-radius:50%;border:1.5px solid var(--navy);"></span>
+    </button>
+    <div class="av" style="width:30px;height:30px;background:var(--goldl);color:var(--navy);font-size:11px;cursor:pointer;margin-left:4px;" title="Anna McCauley">AM</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SUBNAV (shell router) ═══════════════ -->
+<div id="subnav">
+  <div class="sn active" id="sn-groups" onclick="navigate('groups')"><span class="i">business</span> Groups <span class="navpill">14</span></div>
+  <div class="sn" id="sn-brokers" onclick="navigate('brokers')"><span class="i">handshake</span> Brokers</div>
+  <div class="sn" id="sn-emails" onclick="navigate('emails')"><span class="i">mail</span> Emails <span class="navpill navpill-red">3</span></div>
+  <div class="sn" id="sn-calls" onclick="navigate('calls')"><span class="i">phone_in_talk</span> Calls</div>
+  <div class="sn" id="sn-reports" onclick="navigate('reports')"><span class="i">bar_chart</span> Reports</div>
+  <div class="sn" id="sn-workflows" onclick="navigate('workflows')"><span class="i">settings_suggest</span> Workflows</div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:7px;">
+    <button class="btn-outline" style="font-size:13px;padding:7px 13px;"><span class="i" style="font-size:15px;">add_task</span> New Task</button>
+    <button class="btn-navy"><span class="i" style="font-size:15px;">add</span> New Prospect</button>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div id="main">
+
+  <!-- ──────── GROUPS LIST ──────── -->
+  <div id="screen-groups" class="screen active">
+    <div style="max-width:1280px;margin:0 auto;padding:18px 24px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <h1 style="font-size:21px;font-weight:800;color:var(--navy);margin-bottom:2px;">Groups &amp; Pipeline</h1>
+          <p style="font-size:13px;color:var(--t3);">All prospect and client groups across the lifecycle</p>
+        </div>
+      </div>
+
+      <!-- pipeline strip -->
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px;">
+        <div class="card" style="padding:12px 14px;"><div style="height:4px;background:#e5e7eb;border-radius:2px;margin-bottom:6px;"></div><div style="font-size:20px;font-weight:800;color:#6b7280;font-family:'Manrope';line-height:1;">3</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Prospect</div></div>
+        <div class="card" style="padding:12px 14px;"><div style="height:4px;background:#7dd3fc;border-radius:2px;margin-bottom:6px;"></div><div style="font-size:20px;font-weight:800;color:#0369a1;font-family:'Manrope';line-height:1;">2</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Qualified</div></div>
+        <div class="card" style="padding:12px 14px;"><div style="height:4px;background:#c4b5fd;border-radius:2px;margin-bottom:6px;"></div><div style="font-size:20px;font-weight:800;color:#5b21b6;font-family:'Manrope';line-height:1;">4</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Quoted</div></div>
+        <div class="card" style="padding:12px 14px;"><div style="height:4px;background:#93c5fd;border-radius:2px;margin-bottom:6px;"></div><div style="font-size:20px;font-weight:800;color:#1e40af;font-family:'Manrope';line-height:1;">2</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Implementing</div></div>
+        <div class="card" style="padding:12px 14px;"><div style="height:4px;background:#6ee7b7;border-radius:2px;margin-bottom:6px;"></div><div style="font-size:20px;font-weight:800;color:#065f46;font-family:'Manrope';line-height:1;">2</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Live</div></div>
+        <div class="card" style="padding:12px 14px;"><div style="height:4px;background:#fcd34d;border-radius:2px;margin-bottom:6px;"></div><div style="font-size:20px;font-weight:800;color:#92400e;font-family:'Manrope';line-height:1;">1</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Renewal</div></div>
+      </div>
+
+      <!-- filters -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="position:relative;">
+          <span class="i" style="position:absolute;left:9px;top:8px;font-size:15px;color:var(--t3);">search</span>
+          <input placeholder="Search groups…" style="height:33px;padding:0 10px 0 30px;border:1px solid var(--br);border-radius:8px;font-size:13px;background:#fff;font-family:'Inter';width:220px;"/>
+        </div>
+        <span class="chip on">All</span>
+        <span class="chip">Prospects</span>
+        <span class="chip">Clients</span>
+        <span class="chip">Renewals</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--t3);">14 groups</span>
+      </div>
+
+      <!-- table -->
+      <div class="card" style="overflow:hidden;">
+        <table>
+          <thead><tr>
+            <th>Group Name</th><th>Stage</th><th>Broker</th><th>Size</th><th>Acct Mgr</th><th>Eff. Date</th><th style="color:#d97706;">Renewal</th><th>Last Activity</th>
+          </tr></thead>
+          <tbody id="groups-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── GROUP RECORD SHELL ──────── -->
+  <div id="screen-group" class="screen">
+    <!-- record header -->
+    <div style="background:#fff;border-bottom:1px solid var(--phigh);">
+      <div style="max-width:1280px;margin:0 auto;padding:8px 24px 0;">
+        <button onclick="navigate('groups')" style="font-size:12px;color:var(--t3);background:transparent;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:0;">
+          <span class="i" style="font-size:15px;">arrow_back</span> Back to Groups
+        </button>
+      </div>
+      <div style="max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;align-items:flex-start;justify-content:space-between;">
+        <div style="display:flex;align-items:flex-start;gap:13px;">
+          <div style="width:42px;height:42px;border-radius:10px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="if" style="color:var(--goldl);font-size:21px;">business</span>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px;">
+              <h1 id="grp-name" style="font-size:19px;font-weight:800;color:var(--navy);"></h1>
+              <span id="grp-stage"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;" id="grp-meta"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-shrink:0;">
+          <button class="btn-navy"><span class="i" style="font-size:15px;">note_add</span> Log Activity</button>
+          <button class="btn-outline"><span class="i" style="font-size:15px;">upload_file</span> Upload</button>
+        </div>
+      </div>
+      <!-- tab bar -->
+      <div style="max-width:1280px;margin:0 auto;padding:0 24px;">
+        <div class="tab-bar" id="grp-tabs"></div>
+      </div>
+    </div>
+    <!-- record body -->
+    <div style="max-width:1280px;margin:0 auto;padding:18px 24px;display:flex;gap:16px;align-items:flex-start;">
+      <div style="flex:1;min-width:0;" id="grp-tabpanels"></div>
+      <!-- sidebar (shell-level, persists across tabs) -->
+      <div style="width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:15px;" id="side-contact"></div>
+        <div class="card" style="padding:15px;" id="side-record"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── SIBLING SCREENS (stubbed) ──────── -->
+  <div id="screen-brokers" class="screen"></div>
+  <div id="screen-emails" class="screen"></div>
+  <div id="screen-calls" class="screen"></div>
+  <div id="screen-reports" class="screen"></div>
+  <div id="screen-workflows" class="screen"></div>
+
+</div>
+
+<script>
+// ════════════ DATA (demo seed) ════════════
+// origin: 'quote-hier' | 'quote-flat' | 'crm' | 'match'
+// brokerHier: does the broker company use the hierarchy?  rhTeam: RH-side assignment (optional)
+const GROUPS = [
+  {id:'CLI-2041',name:'Carolina Eye Associates',stage:'prospect',broker:'Sentinel Benefits',brokerHier:true,size:142,am:'Anna McCauley',eff:'—',renewal:'—',last:'2h ago',
+    contact:{name:'Susan Hartwell',title:'HR Director',email:'shartwell@carolinaeye.com',phone:'(919) 555-0148',init:'SH'},
+    ein:'56-1843207',created:'via quote · May 22',origin:'quote-hier',rfp:'RFP-3318',creator:'Ali Bytomski',daysInStage:3,nextStep:'Upload census',
+    attr:{producer:'Barry Hill',handler:'Paul Juhasz'}, rhTeam:{handler:null,support:null},
+    summary:{openTasks:2,overdue:1,lastActivity:'2h ago'}},
+  {id:'CLI-1998',name:'Brame Specialty Company, Inc.',stage:'live',broker:'MacConsulting',brokerHier:false,size:88,am:'William Sanchez',eff:'03/01/2026',renewal:'01/01/2027',last:'1d ago',
+    contact:{name:'Diane Brame',title:'CFO',email:'dbrame@bramespecialty.com',phone:'(919) 555-0091',init:'DB'},
+    ein:'56-0615152',created:'via quote · Jan 12',origin:'quote-flat',rfp:'RFP-3120',creator:'Daniel McCauley',daysInStage:84,nextStep:'Q2 stewardship review',
+    attr:{producer:null,handler:null,brokerUser:'Daniel McCauley'}, rhTeam:{handler:'Anna McCauley',support:'William Sanchez'},
+    summary:{openTasks:3,overdue:0,lastActivity:'1d ago'}},
+  {id:'CLI-2030',name:'Sandhills Pediatrics',stage:'quoted',broker:'Sentinel Benefits',brokerHier:true,size:96,am:'Anna McCauley',eff:'06/01/2026',renewal:'—',last:'4h ago',
+    contact:{name:'Mark Reaves',title:'Practice Admin',email:'mreaves@sandhillspeds.com',phone:'(910) 555-0177',init:'MR'},
+    ein:'56-2204418',created:'via quote · May 10',origin:'quote-hier',rfp:'RFP-3301',creator:'Jada Reid',daysInStage:9,nextStep:'Await carrier response',
+    attr:{producer:'Hunter Houck',handler:'Jennifer Swenk'}, rhTeam:{handler:'Anna McCauley',support:null},
+    summary:{openTasks:1,overdue:0,lastActivity:'4h ago'}},
+  {id:'CLI-2044',name:'Outer Banks Orthopedics',stage:'qualified',broker:'AJG Charlotte',brokerHier:true,size:74,am:'William Sanchez',eff:'07/01/2026',renewal:'—',last:'6h ago',
+    contact:{name:'Lori Tillett',title:'Office Manager',email:'ltillett@obxortho.com',phone:'(252) 555-0133',init:'LT'},
+    ein:'56-3390221',created:'in CRM · May 18',origin:'crm',rfp:null,creator:'Anna McCauley',daysInStage:7,nextStep:'Request census from broker',
+    attr:{producer:null,handler:null}, rhTeam:{handler:'William Sanchez',support:null},
+    summary:{openTasks:2,overdue:0,lastActivity:'6h ago'}},
+  {id:'CLI-1976',name:'Triangle Family Practice',stage:'implementing',broker:'MacConsulting',brokerHier:false,size:61,am:'Anna McCauley',eff:'05/01/2026',renewal:'—',last:'3d ago',
+    contact:{name:'Greg Mason',title:'Administrator',email:'gmason@trianglefp.com',phone:'(919) 555-0162',init:'GM'},
+    ein:'56-2918004',created:'via quote · Feb 28',origin:'quote-flat',rfp:'RFP-3210',creator:'Daniel McCauley',daysInStage:21,nextStep:'TPA setup — UMR',
+    attr:{producer:null,handler:null,brokerUser:'Daniel McCauley'}, rhTeam:{handler:'Anna McCauley',support:'William Sanchez'},
+    summary:{openTasks:4,overdue:2,lastActivity:'3d ago'}},
+  {id:'CLI-2012',name:'Cape Fear Surgical',stage:'renewal',broker:'Sentinel Benefits',brokerHier:true,size:118,am:'Anna McCauley',eff:'04/01/2025',renewal:'04/01/2026',last:'5h ago',
+    contact:{name:'Paula Vann',title:'HR Manager',email:'pvann@capefearsurg.com',phone:'(910) 555-0119',init:'PV'},
+    ein:'56-1772390',created:'matched · Mar 03',origin:'match',rfp:'RFP-3088',creator:'Ali Bytomski',daysInStage:14,nextStep:'Assemble renewal',
+    attr:{producer:'Joy Heilman',handler:'Shanna McIver'}, rhTeam:{handler:'Anna McCauley',support:'William Sanchez'},
+    summary:{openTasks:3,overdue:1,lastActivity:'5h ago'}},
+];
+
+// Reference rosters for reassign dropdowns
+const BROKER_ADVISORS = {  // Sentinel advisors (hierarchy broker)
+  'Sentinel Benefits':['Paul Juhasz','Brittany Mathis','Jennifer Swenk','Shanna McIver','Morgan Patterson','Kelly Bradley'],
+  'AJG Charlotte':['John Smith','Chloe Feldman'],
+};
+const ADVISOR_PRODUCERS = {  // Advisor → Producers (epic Shape A); empty = no restriction
+  'Paul Juhasz':['Barry Hill','Joy Heilman'],'Brittany Mathis':['Barry Hill'],
+  'Jennifer Swenk':['Hunter Houck','Chuck Chronis','Curtis Epp'],'Shanna McIver':['Joy Heilman','Curtis Epp'],
+  'Morgan Patterson':[],'Kelly Bradley':[],
+  'John Smith':['Greg Aldridge'],'Chloe Feldman':['Greg Aldridge','Tom Vance'],
+};
+const ALL_PRODUCERS = {
+  'Sentinel Benefits':['Barry Hill','Joy Heilman','Hunter Houck','Chuck Chronis','Curtis Epp'],
+  'AJG Charlotte':['Greg Aldridge','Tom Vance'],
+};
+const PRODUCER_ID = {'Barry Hill':'104','Joy Heilman':'118','Hunter Houck':'126','Chuck Chronis':'131','Curtis Epp':'140','Greg Aldridge':'207','Tom Vance':'214'};
+const RH_STAFF = ['Anna McCauley','William Sanchez','Kevin Schlotman','Daniel McCauley'];
+
+const STAGE_LABEL = {prospect:'Prospect',qualified:'Qualified',quoted:'Quoted',implementing:'Implementing',live:'Live',renewal:'Renewal'};
+const STAGE_ICON  = {prospect:'flag',qualified:'fact_check',quoted:'request_quote',implementing:'engineering',live:'check_circle',renewal:'autorenew'};
+
+// Tabs differ by stage — prospects don't show Implementation/Reports/Renewal yet
+function tabsForStage(stage){
+  const base = [
+    {key:'overview', label:'Overview'},
+    {key:'activity', label:'Activity'},
+    {key:'documents',label:'Documents'},
+    {key:'tasks',    label:'Tasks'},
+    {key:'contacts', label:'Contacts'},
+    {key:'quote',    label:'Quote'},
+  ];
+  if(['implementing','live','renewal'].includes(stage)) base.push({key:'implementation',label:'Implementation'});
+  if(['live','renewal'].includes(stage)){ base.push({key:'reports',label:'Reports'}); }
+  if(stage==='renewal') base.push({key:'renewal',label:'Renewal'});
+  return base;
+}
+
+// Which JIRA story each tab maps to (shown on the stub so the dev breakdown is legible)
+const TAB_STORY = {
+  overview:'CRM-4 · Overview (origination + attribution + account team)',
+  activity:'CRM-5 · Activity feed',
+  documents:'CRM-6 · Documents (File Tree)',
+  tasks:'CRM-7 · Tasks',
+  contacts:'CRM-8 · Contacts',
+  quote:'CRM-9 · Quote (view into Quoting Tool)',
+  implementation:'CRM-10 · Implementation',
+  reports:'CRM-11 · Reports / Stewardship',
+  renewal:'CRM-12 · Renewal workflow',
+};
+const TAB_ICON = {overview:'dashboard',activity:'history',documents:'folder',tasks:'checklist',contacts:'contacts',quote:'request_quote',implementation:'engineering',reports:'bar_chart',renewal:'autorenew'};
+
+// ════════════ ROUTER (shell) ════════════
+const SCREEN_TITLE = {groups:'Groups',brokers:'Brokers',emails:'Emails',calls:'Calls',reports:'Reports',workflows:'Workflows'};
+function navigate(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sn').forEach(s=>s.classList.remove('active'));
+  const target = (screen==='group') ? 'screen-group' : 'screen-'+screen;
+  document.getElementById(target).classList.add('active');
+  if(screen!=='group'){
+    const sn=document.getElementById('sn-'+screen); if(sn) sn.classList.add('active');
+    document.getElementById('bc-current').textContent = SCREEN_TITLE[screen]||screen;
+    if(['brokers','emails','calls','reports','workflows'].includes(screen)) renderStub(screen);
+  } else {
+    document.getElementById('sn-groups').classList.add('active');
+  }
+  document.getElementById('main').scrollTop=0;
+}
+
+// ════════════ GROUPS LIST ════════════
+function renderGroups(){
+  document.getElementById('groups-tbody').innerHTML = GROUPS.map(g=>`
+    <tr onclick="openGroup('${g.id}')">
+      <td><span style="font-weight:600;color:var(--navy);">${g.name}</span></td>
+      <td><span class="bd bd-${g.stage}"><span class="i" style="font-size:12px;">${STAGE_ICON[g.stage]}</span> ${STAGE_LABEL[g.stage]}</span></td>
+      <td>${g.broker}</td>
+      <td>${g.size}</td>
+      <td>${g.am}</td>
+      <td>${g.eff}</td>
+      <td style="color:${g.renewal!=='—'?'#d97706':'var(--t3)'};font-weight:${g.renewal!=='—'?'600':'400'};">${g.renewal}</td>
+      <td style="color:var(--t3);">${g.last}</td>
+    </tr>`).join('');
+}
+
+// ════════════ GROUP RECORD SHELL ════════════
+let currentGroup=null;
+function openGroup(id){
+  currentGroup = GROUPS.find(g=>g.id===id);
+  navigate('group');
+  document.getElementById('bc-current').textContent = currentGroup.name;
+  renderGroupRecord();
+}
+
+function renderGroupRecord(){
+  const g=currentGroup;
+  document.getElementById('grp-name').textContent=g.name;
+  document.getElementById('grp-stage').outerHTML = `<span id="grp-stage" class="bd bd-${g.stage}"><span class="i" style="font-size:13px;">${STAGE_ICON[g.stage]}</span> ${STAGE_LABEL[g.stage]}</span>`;
+  document.getElementById('grp-meta').innerHTML = [
+    ['groups',g.size+' eligible'],['handshake',g.broker],['badge',g.id]
+  ].map(([ic,t])=>`<span style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:4px;"><span class="i" style="font-size:14px;color:var(--t3);">${ic}</span> ${t}</span>`).join('');
+
+  // tabs
+  const tabs = tabsForStage(g.stage);
+  document.getElementById('grp-tabs').innerHTML = tabs.map((t,i)=>
+    `<div class="tab${i===0?' active':''}" data-tab="${t.key}" onclick="showTab('${t.key}')">${t.label}</div>`).join('');
+  // panels — overview is real (CRM-4); others stubbed
+  document.getElementById('grp-tabpanels').innerHTML = tabs.map((t,i)=>
+    `<div class="tab-panel${i===0?' active':''}" id="panel-${t.key}">${t.key==='overview'?renderOverview(g):tabStub(t.key)}</div>`).join('');
+
+  // sidebar
+  document.getElementById('side-contact').innerHTML = `
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:9px;">Primary Contact</div>
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;">
+      <div class="av" style="width:36px;height:36px;background:var(--phigh);color:var(--t2);font-size:13px;">${g.contact.init}</div>
+      <div><div style="font-size:13px;font-weight:600;color:var(--navy);">${g.contact.name}</div><div style="font-size:11px;color:var(--t3);">${g.contact.title}</div></div>
+    </div>
+    <a href="#" style="font-size:12px;color:#2563eb;text-decoration:none;display:flex;align-items:center;gap:5px;margin-bottom:4px;"><span class="i" style="font-size:13px;">email</span>${g.contact.email}</a>
+    <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:5px;"><span class="i" style="font-size:13px;">call</span>${g.contact.phone}</div>`;
+  document.getElementById('side-record').innerHTML = `
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:9px;">Client Record</div>
+    <div class="kv"><span>Client ID</span><span class="mono">${g.id}</span></div>
+    <div class="kv"><span>EIN</span><span class="mono">${g.ein}</span></div>
+    <div class="kv"><span>Broker</span><span>${g.broker}</span></div>
+    <div class="kv"><span>Created</span><span>${g.created}</span></div>`;
+}
+
+function tabStub(key){
+  return `<div class="card"><div class="tab-stub">
+    <div class="ic"><span class="i" style="font-size:24px;color:var(--t3);">${TAB_ICON[key]||'widgets'}</span></div>
+    <div style="font-size:15px;font-weight:700;color:var(--navy);font-family:'Manrope';">${key.charAt(0).toUpperCase()+key.slice(1)} tab</div>
+    <div style="font-size:13px;color:var(--t3);margin-top:4px;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.5;">This tab's content is built in its own story. The shell provides the tab, routing, and the persistent header + sidebar around it.</div>
+    <div class="story-tag">${TAB_STORY[key]||'TBD'}</div>
+  </div></div>`;
+}
+
+function showTab(key){
+  document.querySelectorAll('#grp-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
+  document.querySelectorAll('#grp-tabpanels .tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+key));
+}
+
+// ════════════ STUB SCREENS ════════════
+const STUB_META = {
+  brokers:{icon:'handshake',title:'Brokers',story:'CRM-13 · Brokers list + Broker Record',desc:'Broker companies (Sentinel, MacConsulting, AJG), their hierarchy roster, and roll-up production. Hosts the configurable hierarchy from the Broker Org Hierarchy epic.'},
+  emails:{icon:'mail',title:'Emails',story:'CRM-14 · Email Hub',desc:'Threaded email logging tied to groups and contacts.'},
+  calls:{icon:'phone_in_talk',title:'Calls',story:'CRM-15 · Call Log (Dialpad)',desc:'Dialpad-integrated call log with AI recap and transcription tied to groups.'},
+  reports:{icon:'bar_chart',title:'Reports',story:'CRM-16 · Reports',desc:'Stewardship and production reporting, scoped by the visibility-resolution rules.'},
+  workflows:{icon:'settings_suggest',title:'Workflows',story:'CRM-17 · Workflow Builder',desc:'Automation builder for prospect intake, renewal, and task workflows.'},
+};
+function renderStub(screen){
+  const m=STUB_META[screen];
+  document.getElementById('screen-'+screen).innerHTML = `
+    <div class="stub-screen">
+      <div class="ic"><span class="i" style="font-size:28px;color:var(--t3);">${m.icon}</span></div>
+      <h1 style="font-size:20px;font-weight:800;color:var(--navy);">${m.title}</h1>
+      <p style="font-size:13px;color:var(--t3);margin-top:6px;line-height:1.55;">${m.desc}</p>
+      <div class="story-tag" style="margin-top:14px;">${m.story}</div>
+    </div>`;
+}
+
+// ════════════ CRM-4 OVERVIEW ════════════
+function initials(n){return n?n.split(' ').map(x=>x[0]).join(''):'?';}
+
+function renderOverview(g){
+  return `
+    ${renderSummaryStrip(g)}
+    ${renderOriginCard(g)}
+    ${renderAttrCard(g)}
+    ${renderTeamCard(g)}
+  `;
+}
+
+// ── Landing summary strip (pointers into other tabs) ──
+function renderSummaryStrip(g){
+  const s=g.summary;
+  const item=(icon,label,val,sub,tab,color)=>`
+    <div onclick="showTab('${tab}')" style="flex:1;min-width:0;padding:12px 14px;cursor:pointer;border-right:1px solid var(--phigh);" onmouseover="this.style.background='var(--plow)'" onmouseout="this.style.background='transparent'">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+        <span class="i" style="font-size:15px;color:${color||'var(--t3)'};">${icon}</span>
+        <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);">${label}</span>
+      </div>
+      <div style="font-size:15px;font-weight:700;color:var(--navy);font-family:'Manrope';line-height:1.1;">${val}</div>
+      ${sub?`<div style="font-size:11px;color:${color||'var(--t3)'};margin-top:2px;">${sub}</div>`:''}
+    </div>`;
+  return `<div class="card" style="display:flex;overflow:hidden;margin-bottom:14px;">
+    ${item('checklist','Open Tasks',s.openTasks, s.overdue>0?`${s.overdue} overdue`:'on track','tasks', s.overdue>0?'#dc2626':'#166534')}
+    ${item('arrow_forward','Next Step',g.nextStep,'','tasks')}
+    ${item('history','Last Activity',s.lastActivity,'view feed','activity')}
+    ${item('schedule','Days in '+STAGE_LABEL[g.stage],g.daysInStage,'','overview')}
+  </div>`;
+}
+
+// ── Origination card ──
+function renderOriginCard(g){
+  const stepRow=(steps)=>`<div style="display:flex;align-items:center;flex-wrap:wrap;gap:0;">${steps.map((s,i)=>`
+    <div style="display:flex;align-items:center;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:26px;height:26px;border-radius:7px;background:${s.done?'#dcfce7':'#f1f4f9'};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="i" style="font-size:14px;color:${s.done?'#166534':'var(--t3)'};">${s.icon}</span></div>
+        <div><div style="font-size:12px;font-weight:600;color:var(--t1);">${s.title}</div><div style="font-size:10px;color:var(--t3);">${s.sub}</div></div>
+      </div>
+      ${i<steps.length-1?'<span class="i" style="font-size:16px;color:var(--br);margin:0 11px;">arrow_forward</span>':''}
+    </div>`).join('')}</div>`;
+
+  let badge,box,steps,link;
+  if(g.origin==='quote-hier'){
+    badge='<span class="bd bd-quoted">Quote-created · hierarchy</span>';
+    box={cls:'info',icon:'bolt',txt:`<strong>${g.broker} entered this group in the Quoting Tool.</strong> That submission created this client automatically at Prospect — attribution below was seeded from the quote.`};
+    steps=[{icon:'edit_note',title:'Quote entered',sub:'by '+g.creator,done:true},{icon:'person_search',title:'No match',sub:'new client',done:true},{icon:'flag',title:'Prospect created',sub:g.id,done:true}];
+    link=g.rfp;
+  } else if(g.origin==='quote-flat'){
+    badge='<span class="bd bd-implementing">Quote-created · flat broker</span>';
+    box={cls:'info',icon:'bolt',txt:`<strong>${g.broker} entered this group in the Quoting Tool.</strong> ${g.broker} is a flat broker — the quote carries a single broker user, with no Producer / Lead Handler split.`};
+    steps=[{icon:'edit_note',title:'Quote entered',sub:'by '+g.creator,done:true},{icon:'person_search',title:'No match',sub:'new client',done:true},{icon:'flag',title:'Created',sub:g.id,done:true}];
+    link=g.rfp;
+  } else if(g.origin==='crm'){
+    badge='<span class="bd bd-gray">CRM-created</span>';
+    box={cls:'warn',icon:'edit',txt:`<strong>Created directly in the CRM for early tracking</strong> by ${g.creator}, before any quote exists. When a quote is later entered, it will <strong>match on EIN and attach</strong> to this record rather than duplicating.`};
+    steps=[{icon:'person_add',title:'Prospect created',sub:'by '+g.creator,done:true},{icon:'hourglass_empty',title:'Awaiting quote',sub:'no RFP yet',done:false}];
+    link=null;
+  } else { // match
+    badge='<span class="bd bd-quoted">Quote matched existing</span>';
+    box={cls:'warn',icon:'merge',txt:`<strong>A quote was entered for a group already tracked in the CRM.</strong> The system matched on EIN and attached the quote to this existing prospect — no duplicate. Attribution was applied from the quote.`};
+    steps=[{icon:'person_add',title:'Created in CRM',sub:'earlier',done:true},{icon:'edit_note',title:'Quote entered',sub:'by '+g.creator,done:true},{icon:'merge',title:'Matched on EIN',sub:g.id,done:true}];
+    link=g.rfp;
+  }
+  const boxStyles={info:'background:#eff6ff;border:1px solid #bfdbfe;',warn:'background:#fef3c7;border:1px solid #fde68a;'};
+  const boxColor={info:'#1e40af',warn:'#92400e'};
+  return `<div class="card" style="margin-bottom:14px;">
+    <div class="card-hd"><div class="card-hd-title"><span class="i" style="font-size:16px;color:var(--gold);">conversion_path</span> How this prospect was created</div>${badge}</div>
+    <div style="padding:16px 18px;">
+      <div style="${boxStyles[box.cls]}border-radius:8px;padding:10px 13px;margin-bottom:15px;display:flex;gap:8px;align-items:flex-start;">
+        <span class="if" style="color:${boxColor[box.cls]};font-size:16px;flex-shrink:0;margin-top:1px;">${box.icon}</span>
+        <p style="font-size:12px;color:${boxColor[box.cls]};margin:0;line-height:1.55;">${box.txt}</p>
+      </div>
+      ${stepRow(steps)}
+      <div style="margin-top:14px;display:flex;align-items:center;gap:7px;font-size:12px;color:${link?'var(--t2)':'var(--t3)'};">
+        ${link?`<span class="i" style="font-size:15px;color:var(--gold);">link</span> Linked quote: <span class="mono" style="background:var(--pmid);padding:1px 7px;border-radius:5px;">${link}</span><button class="lk" onclick="showTab('quote')" style="margin-left:4px;">Open quote <span class="i" style="font-size:13px;">open_in_new</span></button>`
+              :`<span class="i" style="font-size:15px;">link_off</span> No linked quote yet — match key is EIN <span class="mono" style="background:var(--pmid);padding:1px 7px;border-radius:5px;color:var(--t1);">${g.ein}</span>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Attribution card (client-level, broker-side) ──
+function renderAttrCard(g){
+  const sub = g.origin==='crm' ? 'Not yet set — no quote' : (g.origin==='match'?'Set when quote attached':'Seeded from '+g.rfp);
+  let body;
+  if(!g.brokerHier){
+    body = `<div style="display:flex;align-items:center;gap:9px;padding:13px;background:var(--plow);border-radius:9px;">
+        <span class="i" style="font-size:18px;color:var(--t3);">info</span>
+        <div style="font-size:12px;color:var(--t2);line-height:1.5;"><strong>${g.broker}</strong> is a flat broker — no Producer / Lead Handler split. The quote records a single broker user.</div>
+      </div>
+      <div style="margin-top:14px;display:flex;align-items:center;gap:9px;">
+        <div class="av" style="width:34px;height:34px;background:#e0e7ff;color:#3730a3;font-size:12px;">${initials(g.attr.brokerUser)}</div>
+        <div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);">Broker</div><div style="font-size:13px;font-weight:600;color:var(--navy);">${g.attr.brokerUser} · ${g.broker}</div></div>
+      </div>`;
+  } else if(!g.attr.producer && !g.attr.handler){
+    body = `<div style="display:flex;align-items:center;gap:9px;padding:13px;background:#fefce8;border:1px solid #fef08a;border-radius:9px;">
+        <span class="i" style="font-size:18px;color:#a16207;">pending</span>
+        <div style="font-size:12px;color:#854d0e;line-height:1.5;">No quote exists yet, so Producer and Lead Handler are unset. They populate automatically when ${g.broker} enters the first quote — or set them manually now.</div>
+      </div>
+      <div style="margin-top:14px;"><button class="btn-outline" onclick="openReassign()"><span class="i" style="font-size:15px;">person_add</span> Set attribution manually</button></div>`;
+  } else {
+    const person=(label,sub2,name,av)=>`<div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);">${label} <span style="font-weight:600;text-transform:none;letter-spacing:0;">${sub2}</span></div>
+        <div style="display:flex;align-items:center;gap:9px;margin-top:6px;">
+          <div class="av" style="width:34px;height:34px;background:${av.bg};color:${av.fg};font-size:12px;">${initials(name)}</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--navy);">${name}</div><div style="font-size:11px;color:var(--t3);">${av.meta}</div></div>
+        </div></div>`;
+    body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        ${person('Client Executive','(Producer)',g.attr.producer,{bg:'#ede9fe',fg:'#6d28d9',meta:'Producer ID: SEN-'+(PRODUCER_ID[g.attr.producer]||'000')})}
+        ${person('Account Advisor','(Lead Handler)',g.attr.handler,{bg:'#dbeafe',fg:'#1e40af',meta:g.broker})}
+      </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--phigh);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:11px;color:var(--t3);display:flex;align-items:center;gap:5px;"><span class="i" style="font-size:14px;">history</span> Quotes inherit these owners by default</div>
+        <button class="btn-outline" onclick="openReassign()"><span class="i" style="font-size:15px;">swap_horiz</span> Reassign</button>
+      </div>`;
+  }
+  return `<div class="card" style="margin-bottom:14px;">
+    <div class="card-hd"><div class="card-hd-title"><span class="i" style="font-size:16px;color:var(--gold);">account_tree</span> Attribution</div><span style="font-size:11px;color:var(--t3);">${sub}</span></div>
+    <div style="padding:16px 18px;">${body}</div>
+  </div>`;
+}
+
+// ── Account team card (cross-company: broker-side + RH-side) ──
+function renderTeamCard(g){
+  const member=(label,name,meta,av,actions)=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 0;">
+      <div class="av" style="width:36px;height:36px;background:${av.bg};color:${av.fg};font-size:13px;">${name?initials(name):`<span class="i" style="font-size:18px;">person_add</span>`}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);">${label}</div>
+        ${name?`<div style="font-size:13px;font-weight:600;color:var(--navy);">${name}</div><div style="font-size:11px;color:var(--t3);">${meta}</div>`
+              :`<div style="font-size:13px;color:var(--t3);font-style:italic;">Not assigned</div>`}
+      </div>
+      ${actions||''}
+    </div>`;
+
+  // broker side
+  let brokerSide;
+  if(!g.brokerHier){
+    brokerSide = member('Broker',g.attr.brokerUser,g.broker,{bg:'#e0e7ff',fg:'#3730a3'});
+  } else {
+    brokerSide = `${member('Producer · Client Executive',g.attr.producer,g.broker,{bg:'#ede9fe',fg:'#6d28d9'})}
+      <div style="border-top:1px solid var(--plow);"></div>
+      ${member('Lead Handler · Account Advisor',g.attr.handler,g.broker,{bg:'#dbeafe',fg:'#1e40af'})}`;
+  }
+
+  // RH side (assignable)
+  const rhAction=(role)=>`<button class="lk" onclick="openRhAssign('${role}')" style="font-size:11px;">${role==='handler'?(g.rhTeam.handler?'Reassign':'Assign'):(g.rhTeam.support?'Reassign':'Assign')} <span class="i" style="font-size:13px;">${(role==='handler'?g.rhTeam.handler:g.rhTeam.support)?'swap_horiz':'add'}</span></button>`;
+  const rhSide = `${member('RH Lead Handler',g.rhTeam.handler,'Redemption Health',{bg:'#dcfce7',fg:'#166534'},rhAction('handler'))}
+      <div style="border-top:1px solid var(--plow);"></div>
+      ${member('RH Support',g.rhTeam.support,'Redemption Health',{bg:'#dcfce7',fg:'#166534'},rhAction('support'))}`;
+
+  return `<div class="card">
+    <div class="card-hd"><div class="card-hd-title"><span class="i" style="font-size:16px;color:var(--gold);">groups_2</span> Account Team</div><span style="font-size:11px;color:var(--t3);">Cross-company servicing</span></div>
+    <div style="padding:6px 18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:0 22px;">
+      <div>
+        <div style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);padding:12px 0 2px;display:flex;align-items:center;gap:5px;"><span class="i" style="font-size:14px;color:#6d28d9;">handshake</span> ${g.broker} (broker)</div>
+        ${brokerSide}
+      </div>
+      <div style="border-left:1px solid var(--phigh);padding-left:22px;">
+        <div style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);padding:12px 0 2px;display:flex;align-items:center;gap:5px;"><span class="i" style="font-size:14px;color:#166534;">health_and_safety</span> Redemption Health</div>
+        ${rhSide}
+      </div>
+    </div>
+    <div style="padding:0 18px 14px;"><div style="font-size:11px;color:var(--t3);display:flex;align-items:center;gap:5px;background:var(--plow);padding:9px 12px;border-radius:8px;"><span class="i" style="font-size:14px;">info</span> RH mirrors the broker\u2019s servicing pair. RH staff are optional per account — assign only where RH actively services alongside the broker.</div></div>
+  </div>`;
+}
+
+// ════════════ REASSIGN (broker-side attribution) ════════════
+let raDirty=false;
+function openReassign(){
+  const g=currentGroup; raDirty=false;
+  const advisors = BROKER_ADVISORS[g.broker]||[];
+  document.getElementById('ra-handler').innerHTML = advisors.map(a=>`<option>${a}</option>`).join('');
+  document.getElementById('ra-handler').value = g.attr.handler || advisors[0];
+  raScopeProducers(true);
+  const sv=document.getElementById('ra-save'); sv.disabled=true; sv.style.opacity=.5; sv.style.cursor='not-allowed';
+  document.getElementById('m-reassign').classList.add('on');
+}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+function raScopeProducers(initial){
+  const g=currentGroup;
+  const handler=document.getElementById('ra-handler').value;
+  const assoc=ADVISOR_PRODUCERS[handler];
+  const list=(assoc&&assoc.length)?assoc:(ALL_PRODUCERS[g.broker]||[]);
+  const sel=document.getElementById('ra-producer'); const hint=document.getElementById('ra-producer-hint'); const prev=sel.value;
+  sel.innerHTML=list.map(p=>`<option>${p}</option>`).join('');
+  if(!assoc||!assoc.length){hint.style.display='block';hint.innerHTML=`<span class="i" style="font-size:13px;color:#92400e;vertical-align:-2px;">warning</span> ${handler} has no producer associations — showing all (fallback, never a dead list).`;}
+  else hint.style.display='none';
+  if(initial&&list.includes(g.attr.producer)) sel.value=g.attr.producer;
+  else if(!list.includes(prev)){sel.value=list[0];if(!initial){hint.style.display='block';hint.innerHTML=`<span class="i" style="font-size:13px;color:#92400e;vertical-align:-2px;">info</span> Previous producer not valid under ${handler}; auto-selected <strong>${list[0]}</strong>.`;}}
+}
+function raChanged(e){
+  const g=currentGroup;
+  if(e&&e.target&&e.target.id==='ra-handler') raScopeProducers(false);
+  raDirty=(document.getElementById('ra-handler').value!==g.attr.handler)||(document.getElementById('ra-producer').value!==g.attr.producer);
+  const sv=document.getElementById('ra-save'); sv.disabled=!raDirty; sv.style.opacity=raDirty?1:.5; sv.style.cursor=raDirty?'pointer':'not-allowed';
+}
+function saveReassign(){
+  const g=currentGroup;
+  g.attr.handler=document.getElementById('ra-handler').value;
+  g.attr.producer=document.getElementById('ra-producer').value;
+  closeM('m-reassign'); refreshOverview(); toast('Attribution updated — recorded in History');
+}
+
+// ════════════ RH-SIDE ASSIGN (cross-company account team) ════════════
+let rhRole=null;
+function openRhAssign(role){
+  rhRole=role;
+  document.getElementById('rh-title').textContent = (currentGroup.rhTeam[role]?'Reassign':'Assign')+' RH '+(role==='handler'?'Lead Handler':'Support');
+  const sel=document.getElementById('rh-person');
+  sel.innerHTML='<option value="">— Unassigned —</option>'+RH_STAFF.map(p=>`<option>${p}</option>`).join('');
+  sel.value=currentGroup.rhTeam[role]||'';
+  rhDirtyCheck();
+  document.getElementById('m-rhassign').classList.add('on');
+}
+function rhDirtyCheck(){
+  const cur=currentGroup.rhTeam[rhRole]||'';
+  const dirty=document.getElementById('rh-person').value!==cur;
+  const sv=document.getElementById('rh-save'); sv.disabled=!dirty; sv.style.opacity=dirty?1:.5; sv.style.cursor=dirty?'pointer':'not-allowed';
+}
+function saveRhAssign(){
+  const v=document.getElementById('rh-person').value;
+  currentGroup.rhTeam[rhRole]= v||null;
+  closeM('m-rhassign'); refreshOverview();
+  toast('RH '+(rhRole==='handler'?'Lead Handler':'Support')+(v?' assigned':' cleared')+' — recorded in History');
+}
+
+// re-render just the overview panel in place
+function refreshOverview(){
+  const panel=document.getElementById('panel-overview');
+  if(panel) panel.innerHTML=renderOverview(currentGroup);
+}
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toast-txt').textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600);}
+
+// init
+renderGroups();
+</script>
+<!-- ═══ REASSIGN MODAL (broker-side attribution) ═══ -->
+<div class="modal-scrim" id="m-reassign">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><h3 style="color:#fff;font-size:15px;font-weight:700;">Reassign attribution</h3><p style="color:rgba(255,255,255,.5);font-size:12px;margin:2px 0 0;">Client-level · broker-side</p></div>
+      <button onclick="closeM('m-reassign')" style="background:transparent;border:none;color:rgba(255,255,255,.5);cursor:pointer;padding:4px;"><span class="i" style="font-size:20px;">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <div><label class="fl">Account Advisor (Lead Handler)</label><div class="sel-wrap"><select class="fs2" id="ra-handler" onchange="raChanged(event)"></select></div></div>
+        <div><label class="fl">Client Executive (Producer)</label><div class="sel-wrap"><select class="fs2" id="ra-producer" onchange="raChanged(event)"></select></div>
+          <div id="ra-producer-hint" style="font-size:11px;color:var(--t3);margin-top:5px;display:none;"></div></div>
+      </div>
+      <div class="ok-box" style="margin-top:16px;">
+        <div style="font-size:10px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:4px;"><span class="if" style="font-size:13px;">shield</span> Non-destructive</div>
+        <div style="font-size:12px;color:#15803d;line-height:1.55;">Reassigning does <strong>not</strong> change stage, quote progress, documents, or messages. Recorded in History; downstream quotes inherit the new owners.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeM('m-reassign')" class="btn-outline">Cancel</button>
+      <button class="btn-navy" id="ra-save" disabled style="opacity:.5;cursor:not-allowed;" onclick="saveReassign()"><span class="i" style="font-size:15px;">check</span> Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RH ASSIGN MODAL (cross-company account team) ═══ -->
+<div class="modal-scrim" id="m-rhassign">
+  <div class="modal" style="width:440px;">
+    <div class="modal-hd">
+      <div><h3 style="color:#fff;font-size:15px;font-weight:700;" id="rh-title">Assign RH servicer</h3><p style="color:rgba(255,255,255,.5);font-size:12px;margin:2px 0 0;">Redemption Health · account team</p></div>
+      <button onclick="closeM('m-rhassign')" style="background:transparent;border:none;color:rgba(255,255,255,.5);cursor:pointer;padding:4px;"><span class="i" style="font-size:20px;">close</span></button>
+    </div>
+    <div class="modal-body">
+      <label class="fl">RH staff member</label>
+      <div class="sel-wrap"><select class="fs2" id="rh-person" onchange="rhDirtyCheck()"></select></div>
+      <div class="ok-box" style="margin-top:16px;">
+        <div style="font-size:10px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:4px;"><span class="if" style="font-size:13px;">info</span> Optional per account</div>
+        <div style="font-size:12px;color:#15803d;line-height:1.55;">RH servicers are assigned only where Redemption Health actively services alongside the broker. Leave unassigned if RH is not in the day-to-day for this account. Recorded in History.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeM('m-rhassign')" class="btn-outline">Cancel</button>
+      <button class="btn-navy" id="rh-save" disabled style="opacity:.5;cursor:not-allowed;" onclick="saveRhAssign()"><span class="i" style="font-size:15px;">check</span> Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="if" style="font-size:16px;color:var(--goldl);">check_circle</span><span id="toast-txt"></span></div>
+
+</body>
+</html>

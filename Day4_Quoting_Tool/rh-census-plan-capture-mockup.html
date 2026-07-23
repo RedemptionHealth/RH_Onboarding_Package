@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RH — Census Medical-Plan Capture (Step 1 · 2 · 3 deltas)</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+  :root{
+    --rh-navy:#0f1f3d; --rh-gold:#755b00; --rh-gold-light:#fed977;
+    --surface-page:#f7f9fe; --surface-low:#f1f4f9; --surface-mid:#ebeef3; --surface-high:#e5e8ed; --surface-highest:#dfe3e8;
+    --text-primary:#181c20; --text-secondary:#45474e; --text-disabled:#75777e;
+    --border-subtle:#c5c6ce;
+    --success:#166534; --success-bg:#dcfce7;
+    --warning:#92400e; --warning-bg:#fef3c7;
+    --error:#ba1a1a; --error-bg:#ffdad6;
+    --info:#1e40af; --info-bg:#eff6ff; --info-border:#bfdbfe;
+    --purple:#5b21b6; --purple-bg:#ede9fe;
+    --shadow-card:0 2px 8px rgba(15,31,61,0.07),0 0 1px rgba(15,31,61,0.08);
+    --shadow-elevated:0 8px 24px rgba(15,31,61,.10),0 0 1px rgba(15,31,61,.06);
+    --shadow-footer:0 -4px 16px rgba(15,31,61,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--surface-page);color:var(--text-primary);margin:0;}
+  h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0;}
+  .ms{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;}
+
+  /* topbar */
+  .topbar{height:60px;background:var(--rh-navy);display:flex;align-items:center;padding:0 28px;position:sticky;top:0;z-index:40;}
+  .logo{display:flex;align-items:center;gap:10px;padding-right:24px;border-right:1px solid rgba(255,255,255,0.15);margin-right:8px;}
+  .logo .mark{font-family:'Manrope';font-weight:800;font-size:15px;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:6px;padding:2px 7px;letter-spacing:.5px;}
+  .logo .name{font-family:'Manrope';font-weight:700;font-size:17px;color:#fff;line-height:1;}
+  .logo .name small{display:block;font-size:9px;letter-spacing:.22em;font-weight:600;color:rgba(255,255,255,.7);margin-top:2px;}
+  .nav{display:flex;align-items:center;gap:4px;margin-left:10px;flex:1;}
+  .nav a{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.78);font-size:14px;font-weight:500;padding:19px 14px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;}
+  .nav a.active{color:#fff;font-weight:600;border-bottom-color:var(--rh-gold-light);}
+  .nav a .ms{font-size:18px;}
+  .topbar-right{display:flex;align-items:center;gap:18px;}
+  .bell{color:rgba(255,255,255,.8);font-size:21px;}
+  .userchip{display:flex;align-items:center;gap:9px;color:#fff;font-size:14px;font-weight:500;}
+  .userchip .av{width:34px;height:34px;border-radius:50%;background:var(--rh-gold-light);color:var(--rh-navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;font-family:'Manrope';}
+
+  .page{max-width:1320px;margin:0 auto;padding:22px 32px 130px;}
+
+  /* step progress card */
+  .stepcard{background:#fff;border:1px solid var(--surface-high);border-radius:14px;box-shadow:var(--shadow-card);padding:24px 32px 20px;position:relative;}
+  .stepcard .gactx{position:absolute;top:18px;right:26px;font-size:13px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;gap:14px;}
+  .stepcard .gactx span.g{display:flex;align-items:center;gap:6px;}
+  .stepcard .gactx .ms{font-size:17px;color:var(--rh-navy);}
+  .steps{display:flex;align-items:flex-start;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:130px;}
+  .step .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Manrope';font-weight:700;font-size:14px;}
+  .step .dot .ms{font-size:19px;}
+  .step.active .dot{background:var(--rh-gold);color:#fff;box-shadow:0 0 0 4px rgba(117,91,0,.15);}
+  .step.done .dot{background:var(--rh-navy);color:#fff;}
+  .step.pending .dot{background:#fff;color:var(--text-disabled);border:2px solid var(--border-subtle);}
+  .step .lbl{font-size:13px;margin-top:8px;text-align:center;}
+  .step.active .lbl{color:var(--rh-gold);font-weight:700;}
+  .step.done .lbl{color:var(--rh-navy);font-weight:600;}
+  .step.pending .lbl{color:var(--text-disabled);}
+  .connector{flex:1;height:2px;background:var(--surface-highest);margin-top:16px;}
+  .connector.done{background:var(--rh-navy);}
+
+  h1.pt{font-size:26px;font-weight:800;color:var(--rh-navy);margin-top:26px;}
+  p.ps{font-size:14px;color:var(--text-secondary);margin-top:6px;}
+
+  .seccard{background:#fff;border:1px solid var(--surface-high);border-radius:14px;margin-top:18px;box-shadow:var(--shadow-card);overflow:hidden;}
+  .sechead{display:flex;align-items:center;gap:11px;padding:18px 24px;}
+  .sechead .ms{font-size:21px;color:var(--rh-navy);}
+  .sechead h2{font-size:17px;font-weight:700;color:var(--rh-navy);}
+  .sechead .right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.03em;border-radius:100px;padding:4px 11px;text-transform:uppercase;}
+  .badge.gold{background:#fdf6e3;color:var(--rh-gold);border:1px solid var(--rh-gold-light);}
+  .badge.step{background:var(--surface-mid);color:var(--text-secondary);}
+  .secdiv{border:none;border-top:1px solid var(--surface-high);margin:0;}
+  .secbody{padding:22px 24px;}
+
+  .btn{font-family:'Inter';font-weight:600;font-size:14px;padding:0 18px;height:44px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+  .btn-navy{background:var(--rh-navy);color:#fff;}
+  .btn-gold{background:var(--rh-gold);color:#fff;}
+  .btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border-subtle);}
+  .btn-sm{height:36px;padding:0 13px;font-size:13px;}
+  .btn .ms{font-size:18px;}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(117,91,0,.5);}
+  .linkbtn{background:none;border:none;color:var(--rh-gold);font-family:'Inter';font-weight:600;font-size:13px;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px;}
+  .linkbtn .ms{font-size:16px;}
+
+  /* generic banner */
+  .banner{display:flex;gap:11px;align-items:flex-start;border-radius:10px;padding:13px 16px;}
+  .banner .ms{font-size:19px;flex-shrink:0;margin-top:1px;}
+  .banner.info{background:var(--info-bg);border:1px solid var(--info-border);}
+  .banner.info .ms{color:var(--info);}
+  .banner.gold{background:#fdf6e3;border:1px solid var(--rh-gold-light);}
+  .banner.gold .ms{color:var(--rh-gold);}
+  .banner .bt{font-size:13.5px;color:var(--text-secondary);line-height:1.5;}
+  .banner .bt strong{color:var(--rh-navy);}
+
+  /* mapping rows */
+  .maprow{display:grid;grid-template-columns:230px 1fr 150px;gap:18px;align-items:center;padding:13px 16px;border:1px solid var(--surface-high);border-radius:10px;margin-bottom:10px;background:var(--surface-low);}
+  .maprow.fresh{border-color:var(--rh-gold-light);background:#fdf9ef;}
+  .maprow .rhfield{font-weight:700;font-size:14px;color:var(--rh-navy);display:flex;align-items:center;gap:8px;}
+  .newtag{font-size:10px;font-weight:800;letter-spacing:.04em;background:var(--rh-gold);color:#fff;border-radius:5px;padding:2px 6px;text-transform:uppercase;}
+  .srccol{font-size:14px;color:var(--text-secondary);background:#fff;border:1px solid var(--border-subtle);border-radius:8px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;}
+  .conf{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;justify-content:flex-end;}
+  .dot-c{width:11px;height:11px;border-radius:50%;}
+  .dot-c.hi{background:var(--success);} .dot-c.mid{background:#d97706;} .dot-c.lo{background:var(--error);}
+  .conf.hi{color:var(--success);} .conf.mid{color:#b45309;}
+
+  /* bucket headers */
+  .buckethead{display:flex;align-items:center;gap:10px;margin:6px 0 12px;}
+  .buckethead .ms{font-size:19px;}
+  .buckethead .bktitle{font-family:'Manrope';font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;}
+  .buckethead.plans .ms{color:var(--success);} .buckethead.plans .bktitle{color:var(--rh-navy);}
+  .buckethead.exc{margin-top:22px;padding-top:18px;border-top:1px solid var(--surface-high);}
+  .buckethead.exc .ms{color:var(--text-disabled);} .buckethead.exc .bktitle{color:var(--text-secondary);}
+  .bkcount{font-size:12px;font-weight:600;color:var(--text-disabled);margin-left:2px;}
+
+  /* plan row (Plans bucket) */
+  .planrow{display:grid;grid-template-columns:26px 1fr 360px;gap:18px;align-items:center;padding:16px 18px;border:1px solid var(--surface-high);border-radius:12px;margin-bottom:12px;background:#fff;}
+  .planrow.sel{border-color:var(--rh-navy);box-shadow:0 0 0 1px var(--rh-navy);}
+  .selbox{display:flex;align-items:flex-start;padding-top:2px;}
+  .selbox input{width:18px;height:18px;accent-color:var(--rh-navy);cursor:pointer;}
+  .mergeopt{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--text-primary);padding:9px 12px;border:1px solid var(--surface-high);border-radius:8px;cursor:pointer;}
+  .mergeopt input{accent-color:var(--rh-navy);}
+  .planrow .rawlbl{font-size:11.5px;color:var(--text-disabled);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .planrow .rawlbl code{font-family:'Inter';background:var(--surface-mid);border-radius:5px;padding:1px 7px;color:var(--text-secondary);font-size:11.5px;}
+  .nameedit{display:flex;align-items:center;gap:9px;}
+  .nameedit input{font-family:'Manrope';font-weight:700;font-size:17px;color:var(--rh-navy);border:1px solid transparent;border-radius:7px;padding:5px 9px;background:var(--surface-low);width:330px;}
+  .nameedit input:focus{outline:none;border-color:var(--rh-gold);box-shadow:0 0 0 2px rgba(117,91,0,.22);background:#fff;}
+  .nameedit .ms{color:var(--text-disabled);font-size:17px;}
+  .planmeta{display:flex;flex-direction:column;gap:10px;align-items:flex-end;}
+  .countpair{display:flex;gap:22px;}
+  .countpair .c .n{font-family:'Manrope';font-weight:800;font-size:22px;color:var(--rh-navy);line-height:1;}
+  .countpair .c .k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-disabled);margin-top:4px;}
+  .tierchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  .tchip{font-size:11.5px;font-weight:700;background:var(--surface-mid);color:var(--text-secondary);border-radius:100px;padding:3px 9px;}
+
+  /* excluded row (Excluded bucket) */
+  .excrow{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--surface-high);border-radius:10px;margin-bottom:10px;background:var(--surface-low);}
+  .excrow.user{border-color:var(--rh-gold-light);background:#fdf9ef;}
+  .excrow .exval{font-family:'Manrope';font-weight:700;font-size:14.5px;color:var(--text-primary);}
+  .excrow .exmeta{font-size:12px;color:var(--text-disabled);margin-top:5px;display:flex;align-items:center;gap:8px;}
+  .excrow .exright{margin-left:auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  .excrow .exhint{font-size:11px;color:var(--text-disabled);}
+  .rchip{font-size:10.5px;font-weight:700;border-radius:100px;padding:2px 9px;text-transform:uppercase;letter-spacing:.03em;display:inline-flex;align-items:center;gap:4px;}
+  .rchip .ms{font-size:13px;}
+  .rchip.auto{background:var(--surface-mid);color:var(--text-secondary);}
+  .rchip.user{background:#fdf6e3;color:var(--rh-gold);}
+
+  /* ===== Step 2: SBC checklist ===== */
+  .sbcrow{display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:center;padding:15px 18px;border:1px solid var(--surface-high);border-radius:12px;margin-bottom:12px;}
+  .sbcrow.missing{border-color:#fca5a5;background:#fff8f7;}
+  .sbcrow.attached{border-color:#bbe6c7;background:#f4fbf6;}
+  .sbcrow .stat .ms{font-size:23px;}
+  .sbcrow.missing .stat .ms{color:var(--error);}
+  .sbcrow.attached .stat .ms{color:var(--success);}
+  .sbcrow .pname{font-family:'Manrope';font-weight:700;font-size:15.5px;color:var(--rh-navy);}
+  .sbcrow .psub{font-size:12.5px;color:var(--text-disabled);margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .filechip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--success-bg);color:var(--success);border-radius:100px;padding:3px 10px;}
+  .filechip .ms{font-size:14px;}
+  .sbcact{display:flex;gap:9px;align-items:center;}
+  .gatecount{display:flex;align-items:center;gap:18px;}
+  .gatecount .g{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;}
+  .gatecount .g .ms{font-size:18px;}
+  .gatecount .ok{color:var(--success);} .gatecount .miss{color:var(--error);}
+
+  /* override confirm */
+  .confirm{position:fixed;inset:0;background:rgba(15,31,61,.32);display:none;align-items:center;justify-content:center;z-index:60;}
+  .confirm.show{display:flex;}
+  .confirm .box{background:#fff;border-radius:16px;box-shadow:var(--shadow-elevated);max-width:520px;padding:28px;}
+  .confirm h3{font-size:19px;color:var(--rh-navy);display:flex;align-items:center;gap:9px;}
+  .confirm h3 .ms{color:var(--warning);font-size:24px;}
+  .confirm p{font-size:14px;color:var(--text-secondary);line-height:1.55;margin:14px 0 6px;}
+  .confirm ul{margin:8px 0 18px;padding-left:20px;font-size:14px;color:var(--text-primary);}
+  .confirm ul li{margin:4px 0;}
+  .confirm .row{display:flex;justify-content:flex-end;gap:12px;margin-top:8px;}
+
+  /* ===== Step 3 ===== */
+  .planrail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .planrail .lbl{display:flex;flex-direction:column;padding-right:14px;border-right:1px solid var(--surface-high);margin-right:4px;}
+  .planrail .lbl .t{font-family:'Manrope';font-weight:700;font-size:13px;color:var(--rh-navy);display:flex;align-items:center;gap:7px;}
+  .planrail .lbl .t .ms{font-size:18px;color:var(--rh-gold);}
+  .planrail .lbl .s{font-size:11.5px;color:var(--text-disabled);margin-top:3px;}
+  .pchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-subtle);border-radius:9px;padding:9px 13px;font-size:14px;font-weight:600;color:var(--text-secondary);background:#fff;cursor:pointer;}
+  .pchip.on{background:var(--rh-navy);color:#fff;border-color:var(--rh-navy);}
+  .pchip .src{width:7px;height:7px;border-radius:50%;background:var(--rh-gold);}
+  .pchip.on .src{background:var(--rh-gold-light);}
+  .pchip .x{font-size:16px;opacity:.6;}
+
+  .tiergrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .tiercard{display:flex;align-items:center;gap:13px;border:1px solid var(--surface-high);border-radius:12px;padding:14px 16px;}
+  .tiercard .tag{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Manrope';font-weight:800;font-size:14px;flex-shrink:0;}
+  .tiercard .tn{font-weight:700;font-size:14px;color:var(--rh-navy);}
+  .tiercard .td{font-size:12px;color:var(--text-disabled);margin-top:2px;}
+  .tiercard .num{margin-left:auto;width:64px;height:44px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--surface-low);font-family:'Manrope';font-weight:700;font-size:18px;color:var(--rh-navy);display:flex;align-items:center;justify-content:center;}
+  .tiercard.zero .num{color:var(--text-disabled);}
+  .totalbar{margin-top:14px;background:var(--rh-navy);border-radius:12px;padding:15px 20px;display:flex;align-items:center;color:#fff;}
+  .totalbar .tt{font-size:14px;}
+  .totalbar .tn{font-family:'Manrope';font-weight:800;font-size:20px;margin:0 8px;}
+  .totalbar .chips{margin-left:auto;display:flex;gap:8px;}
+  .totalbar .chips .c{font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border-radius:100px;padding:3px 11px;display:flex;align-items:center;gap:6px;}
+  .totalbar .chips .c .d{width:7px;height:7px;border-radius:50%;}
+  .seedflag{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--rh-gold);}
+  .seedflag .ms{font-size:16px;}
+
+  /* footer */
+  .footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--surface-high);box-shadow:var(--shadow-footer);padding:0 32px;display:flex;align-items:center;height:72px;z-index:30;}
+  .footer .lft{display:flex;align-items:center;gap:22px;}
+  .footer .lft a{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text-secondary);text-decoration:none;cursor:pointer;}
+  .footer .lft a .ms{font-size:18px;}
+  .footer .sep{width:1px;height:22px;background:var(--surface-high);}
+  .footer .rgt{margin-left:auto;display:flex;align-items:center;gap:16px;}
+  .footer .gatehint{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+  .footer .gatehint.miss{color:var(--warning);} .footer .gatehint.ok{color:var(--success);}
+  .footer .gatehint .ms{font-size:18px;}
+  .footer .nextlabel{text-align:right;}
+  .footer .nextlabel .nl1{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-disabled);}
+  .footer .nextlabel .nl2{font-size:14px;font-weight:600;color:var(--text-primary);}
+
+  /* demo switcher */
+  .demobar{position:fixed;bottom:88px;right:20px;z-index:50;background:var(--rh-navy);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(15,31,61,.28);display:flex;flex-direction:column;gap:9px;max-width:320px;}
+  .demobar .dl{font-size:10px;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.06em;}
+  .demobar .drow{display:flex;gap:7px;flex-wrap:wrap;}
+  .demobar button{font-family:'Inter';font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;}
+  .demobar button.on{background:var(--rh-gold-light);color:var(--rh-navy);border-color:var(--rh-gold-light);}
+  .demobar .note{font-size:11px;color:rgba(255,255,255,.6);line-height:1.4;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="mark">RH</span><span class="name">Redemption<small>HEALTH</small></span></div>
+  <nav class="nav">
+    <a class="active"><span class="ms">work</span>Assigned RFPs</a>
+    <a><span class="ms">description</span>Carrier Documents</a>
+    <a><span class="ms">apartment</span>My Company</a>
+    <a><span class="ms">badge</span>User Management</a>
+  </nav>
+  <div class="topbar-right"><span class="ms bell">notifications</span><div class="userchip"><span class="av">IU</span>Internal <span class="ms">expand_more</span></div></div>
+</div>
+
+<div class="page">
+  <div class="stepcard">
+    <div class="gactx">
+      <span class="g"><span class="ms">apartment</span>Sentinel</span>
+      <span class="g"><span class="ms">groups</span>Carolina Eye Associates PA</span>
+    </div>
+    <div class="steps" id="stepBar"></div>
+  </div>
+
+  <h1 class="pt" id="ptH"></h1>
+  <p class="ps" id="ptP"></p>
+
+  <!-- ===================== STEP 1 ===================== -->
+  <div id="view1">
+    <div class="seccard">
+      <div class="sechead"><span class="ms">swap_horiz</span><h2>Column Mapping — new fields</h2>
+        <div class="right"><span class="badge step">Data Review</span></div>
+      </div>
+      <hr class="secdiv"/>
+      <div class="secbody">
+        <div class="banner gold" style="margin-bottom:16px;">
+          <span class="ms">auto_awesome</span>
+          <div class="bt">Two new standard fields are detected and mapped from the census. <strong>Medical Plan</strong> and <strong>Medical Tier</strong> drive the plan classification below and the enrollment that pre-fills Steps 2 and 3. Both are optional — a census without a plan column still validates.</div>
+        </div>
+        <div id="mapRows"></div>
+      </div>
+    </div>
+
+    <div class="seccard">
+      <div class="sechead"><span class="ms">layers</span><h2>Plan classification from census</h2>
+        <div class="right"><span class="badge gold" id="planCountBadge"></span></div>
+      </div>
+      <hr class="secdiv"/>
+      <div class="secbody">
+        <div class="banner info" style="margin-bottom:18px;">
+          <span class="ms">info</span>
+          <div class="bt">Every distinct <strong>Medical Plan</strong> value is grouped and classified. Known non-enrolled statuses (Waived, Declined, N/A, blank) default to <strong>Excluded</strong>. Verify both buckets: rename to merge plans, move a status out of Plans, or pull a real plan back in. Only items in <strong>Plans</strong> require an SBC and get a Step 3 tab.</div>
+        </div>
+        <div id="planBucket"></div>
+        <div id="excBucket"></div>
+        <div style="margin-top:14px;"><button class="btn btn-ghost btn-sm"><span class="ms">add</span>Add plan manually</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== STEP 2 ===================== -->
+  <div id="view2" class="hidden">
+    <div class="seccard">
+      <div class="sechead"><span class="ms">verified</span><h2>Plan SBCs</h2>
+        <div class="right" id="sbcGateCount"></div>
+      </div>
+      <hr class="secdiv"/>
+      <div class="secbody">
+        <div class="banner info" style="margin-bottom:18px;">
+          <span class="ms">description</span>
+          <div class="bt">Upload the Summary of Benefits & Coverage for each plan classified in Step 1. Each SBC pre-fills that plan's design fields in Step 3. <strong>Recommended before continuing</strong> — you can proceed without all SBCs, but those plans will need manual entry in Step 3.</div>
+        </div>
+        <div id="sbcRows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== STEP 3 ===================== -->
+  <div id="view3" class="hidden">
+    <div class="seccard">
+      <div class="sechead"><span class="ms">account_tree</span><h2>Plan Options</h2>
+        <div class="right"><button class="btn btn-ghost btn-sm"><span class="ms">add</span>Add Plan</button></div>
+      </div>
+      <hr class="secdiv"/>
+      <div class="secbody"><div class="planrail" id="planRail"></div></div>
+    </div>
+
+    <div class="seccard">
+      <div class="sechead"><span class="ms">groups</span><h2>Enrollment by Tier</h2>
+        <div class="right"><span class="seedflag"><span class="ms">auto_awesome</span>Pre-populated from census</span><span class="badge step">Step 2 of 3</span></div>
+      </div>
+      <hr class="secdiv"/>
+      <div class="secbody">
+        <div class="banner gold" style="margin-bottom:18px;"><span class="ms">check_circle</span><div class="bt" id="seedSummary"></div></div>
+        <div class="tiergrid" id="tierGrid"></div>
+        <div class="totalbar" id="totalBar"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer" id="footer"></div>
+
+<div class="confirm" id="confirm">
+  <div class="box">
+    <h3><span class="ms">warning</span>Continue without all SBCs?</h3>
+    <p>These plans don't have an SBC yet. You can continue, but they'll start blank in Step 3 and will need manual plan-design entry:</p>
+    <ul id="confirmList"></ul>
+    <p style="margin-bottom:0;">Plans <em>with</em> an SBC will be pre-filled automatically.</p>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Go back &amp; upload</button>
+      <button class="btn btn-gold" onclick="closeConfirm()"><span class="ms">arrow_forward</span>Continue anyway</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm" id="mergeModal">
+  <div class="box">
+    <h3><span class="ms">merge</span>Merge selected plans?</h3>
+    <p>Pick the name to keep — the others fold into it and their enrollment is combined. This affects the quote shape and can't be auto-undone.</p>
+    <div id="mergeList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;"></div>
+    <p id="mergeTotals" style="background:var(--surface-low);border-radius:8px;padding:11px 13px;margin:0 0 16px;"></p>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="closeMerge()">Cancel</button>
+      <button class="btn btn-navy" onclick="doMerge()"><span class="ms">merge</span>Merge plans</button>
+    </div>
+  </div>
+</div>
+
+<div class="demobar">
+  <div class="dl">Mockup view</div>
+  <div class="drow">
+    <button id="b1" class="on" onclick="setView(1)">Step 1 · Classify</button>
+    <button id="b2" onclick="setView(2)">Step 2 · SBC gate</button>
+    <button id="b3" onclick="setView(3)">Step 3 · Seeded</button>
+  </div>
+  <div class="dl" id="toggleLbl" style="display:none;">Step 2 — SBC state</div>
+  <div class="drow" id="sbcToggle" style="display:none;">
+    <button id="s_miss" class="on" onclick="setSbcState('miss')">Missing</button>
+    <button id="s_all" onclick="setSbcState('all')">All attached</button>
+  </div>
+  <div class="note">Carolina Eye. Demo: check the two PPO 4000-70 rows → Merge; or move "COBRA" to Excluded. Then check Step 2/3.</div>
+</div>
+
+<script>
+const TIERS = [
+  {code:'EE', name:'Employee Only',      desc:'Single employee',     color:'#2563eb'},
+  {code:'ES', name:'Employee + Spouse',  desc:'Emp + Spouse',        color:'#7c3aed'},
+  {code:'EC', name:'Employee + Children',desc:'Emp + Children',      color:'#0891b2'},
+  {code:'EZ', name:'Employee + 1 Child', desc:'Employee + 1 Child',  color:'#16a34a'},
+  {code:'EF', name:'Family',             desc:'Full family coverage',color:'#dc2626'},
+];
+
+/* Unified candidate list — every distinct Medical Plan value, classified into a bucket.
+   bucket: 'plan' | 'excluded'   reason (excluded only): 'auto' | 'user' */
+const CANDIDATES = [
+  { raw:'2025-2026 NCMS PPO 4000-70',   name:'PPO 4000-70',   subs:139, lives:139, tiers:{EE:97,ES:0,EC:15,EZ:15,EF:12}, bucket:'plan', reason:null, sbc:false },
+  { raw:'2025-2026 NCMS HDHP 5000-100', name:'HDHP 5000-100', subs:124, lives:124, tiers:{EE:71,ES:4,EC:6,EZ:11,EF:32},  bucket:'plan', reason:null, sbc:true, sbcFile:'SBC_HDHP_5000-100.pdf' },
+  { raw:'NCMS PPO 4000-70 (Grp B)', name:'PPO 4000-70 (Grp B)', subs:18, lives:18, tiers:{EE:12,ES:0,EC:3,EZ:2,EF:1}, bucket:'plan', reason:null, sbc:false },
+  { raw:'COBRA',  name:'COBRA',  subs:2,   lives:2,   tiers:{EE:2,ES:0,EC:0,EZ:0,EF:0},   bucket:'plan',     reason:null,   sbc:false },
+  { raw:'Waived', name:'Waived', subs:160, lives:160, tiers:{EE:160,ES:0,EC:0,EZ:0,EF:0}, bucket:'excluded', reason:'auto' },
+  { raw:'N/A',    name:'N/A',    subs:3,   lives:3,   tiers:{EE:3,ES:0,EC:0,EZ:0,EF:0},   bucket:'excluded', reason:'auto' },
+];
+
+const STEP_META = [
+  {n:1, title:'Group Census',        sub:'Review the parsed census, confirm the new Medical Plan fields, and classify each value as a plan or an excluded status.'},
+  {n:2, title:'Current Coverage',    sub:"Enter the group's current coverage details and attach an SBC for each classified plan before continuing."},
+  {n:3, title:'Current Plan Design', sub:'Plan list and enrollment are pre-filled from the census. Verify and enter rates.'},
+];
+
+let activePlanIdx = 0;
+let sbcState = 'miss';
+
+function plans(){ return CANDIDATES.filter(c=>c.bucket==='plan'); }
+function excluded(){ return CANDIDATES.filter(c=>c.bucket==='excluded'); }
+function moveToExcluded(raw){ const c=CANDIDATES.find(x=>x.raw===raw); c.bucket='excluded'; c.reason='user'; renderStep1(); }
+function moveToPlans(raw){ const c=CANDIDATES.find(x=>x.raw===raw); c.bucket='plan'; c.reason=null; c.sbc=false; renderStep1(); }
+
+let selected = new Set();
+function toggleSelect(raw){ selected.has(raw) ? selected.delete(raw) : selected.add(raw); renderStep1(); }
+function setName(raw,val){ const c=CANDIDATES.find(x=>x.raw===raw); if(c) c.name=val; }   // cosmetic only — never merges
+function openMerge(){
+  const sel = plans().filter(p=>selected.has(p.raw));
+  if(sel.length<2) return;
+  const subs = sel.reduce((a,p)=>a+p.subs,0), lives = sel.reduce((a,p)=>a+p.lives,0);
+  document.getElementById('mergeList').innerHTML = sel.map((p,i)=>
+    `<label class="mergeopt"><input type="radio" name="survivor" value="${p.raw}" ${i===0?'checked':''}/> Keep name <strong style="margin:0 4px;">${p.name}</strong> <span style="color:var(--text-disabled);">· ${p.subs} subscribers</span></label>`).join('');
+  document.getElementById('mergeTotals').innerHTML = `Combined: <strong>${subs} subscribers</strong> · ${lives} covered lives → one plan, one SBC requirement, one Step 3 tab. Tier enrollment is summed across the merged plans.`;
+  document.getElementById('mergeModal').classList.add('show');
+}
+function closeMerge(){ document.getElementById('mergeModal').classList.remove('show'); }
+function doMerge(){
+  const survivorRaw = document.querySelector('input[name=survivor]:checked').value;
+  const sel = plans().filter(p=>selected.has(p.raw));
+  const survivor = CANDIDATES.find(x=>x.raw===survivorRaw);
+  sel.filter(p=>p!==survivor).forEach(o=>{
+    survivor.subs+=o.subs; survivor.lives+=o.lives;
+    TIERS.forEach(t=>{ survivor.tiers[t.code]=(survivor.tiers[t.code]||0)+(o.tiers[t.code]||0); });
+    CANDIDATES.splice(CANDIDATES.indexOf(o),1);
+  });
+  survivor.mergedFrom = sel.map(p=>p.name);
+  survivor.sbc = false;   // combined plan needs a fresh SBC
+  selected.clear();
+  closeMerge(); renderStep1();
+}
+
+/* STEP BAR */
+const STEP_LABELS = ['Group Census','Current Coverage','Current Plan Design','Quote Request'];
+function renderStepBar(current){
+  let html='';
+  STEP_LABELS.forEach((l,i)=>{
+    const idx=i+1, cls = idx<current?'done':(idx===current?'active':'pending');
+    const inner = idx<current ? '<span class="ms">check</span>' : idx;
+    html += `<div class="step ${cls}"><div class="dot">${inner}</div><div class="lbl">${l}</div></div>`;
+    if(idx<STEP_LABELS.length) html += `<div class="connector ${idx<current?'done':''}"></div>`;
+  });
+  document.getElementById('stepBar').innerHTML = html;
+}
+
+/* STEP 1 */
+function mapRow(field,src,conf,fresh){
+  const txt = conf==='hi'?'High confidence':(conf==='mid'?'Needs review':'Unmapped');
+  const tag = fresh?'<span class="newtag">New</span>':'';
+  return `<div class="maprow ${fresh?'fresh':''}">
+    <div class="rhfield">${field}${tag}</div>
+    <div class="srccol">${src}<span class="ms" style="font-size:18px;color:var(--text-disabled);">expand_more</span></div>
+    <div class="conf ${conf}"><span class="dot-c ${conf}"></span>${txt}</div>
+  </div>`;
+}
+function renderStep1(){
+  document.getElementById('mapRows').innerHTML =
+    mapRow('firstName','First Name','hi',false) +
+    mapRow('lastName','Last Name','hi',false) +
+    `<div style="text-align:center;color:var(--text-disabled);font-size:12px;margin:4px 0 12px;">· 5 more mapped fields ·</div>` +
+    mapRow('Medical Plan','Medical Plan','hi',true) +
+    mapRow('Medical Tier','Medical Plan Coverage','mid',true);
+
+  const pl = plans(), ex = excluded();
+  document.getElementById('planCountBadge').textContent = `${pl.length} plans · ${ex.length} excluded`;
+
+  // Plans bucket
+  const selCount = selected.size;
+  let html = `<div class="buckethead plans"><span class="ms">check_circle</span><span class="bktitle">Plans — will be quoted</span><span class="bkcount">${pl.length}</span>`
+    + (selCount>=2
+        ? `<button class="btn btn-navy btn-sm" style="margin-left:auto;" onclick="openMerge()"><span class="ms">merge</span>Merge ${selCount} selected</button>`
+        : `<span style="margin-left:auto;font-size:11.5px;color:var(--text-disabled);">Tip: check 2+ plans to merge them into one</span>`)
+    + `</div>`;
+  html += pl.map(p=>{
+    const chips = TIERS.filter(t=>p.tiers[t.code]>0).map(t=>`<span class="tchip">${t.code}·${p.tiers[t.code]}</span>`).join('');
+    const checked = selected.has(p.raw)?'checked':'';
+    const srcLine = p.mergedFrom
+      ? `<div class="rawlbl" style="color:var(--rh-gold);"><span class="ms" style="font-size:14px;">merge</span>Merged from: ${p.mergedFrom.join(' + ')}</div>`
+      : `<div class="rawlbl"><span class="ms" style="font-size:14px;">label</span>From census: <code>${p.raw}</code></div>`;
+    return `<div class="planrow ${checked?'sel':''}">
+      <label class="selbox"><input type="checkbox" ${checked} onchange="toggleSelect('${p.raw}')"/></label>
+      <div>
+        ${srcLine}
+        <div class="nameedit"><input value="${p.name}" onchange="setName('${p.raw}',this.value)"/><span class="ms" title="Rename — display only, does not merge">edit</span></div>
+        <button class="linkbtn" style="margin-top:11px;color:var(--text-disabled);" onclick="moveToExcluded('${p.raw}')"><span class="ms">arrow_downward</span>Not a plan — move to Excluded</button>
+      </div>
+      <div class="planmeta">
+        <div class="countpair">
+          <div class="c" style="text-align:right;"><div class="n">${p.subs}</div><div class="k">Subscribers</div></div>
+          <div class="c" style="text-align:right;"><div class="n">${p.lives}</div><div class="k">Covered lives</div></div>
+        </div>
+        <div class="tierchips">${chips}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Excluded bucket
+  html += `<div class="buckethead exc"><span class="ms">block</span><span class="bktitle">Excluded — not quoted</span><span class="bkcount">${ex.length} value${ex.length!==1?'s':''}</span></div>`;
+  html += ex.map(c=>{
+    const chip = c.reason==='user'
+      ? `<span class="rchip user"><span class="ms">flag</span>Flagged by you · logged for dev</span>`
+      : `<span class="rchip auto">Auto-detected</span>`;
+    return `<div class="excrow ${c.reason==='user'?'user':''}">
+      <div>
+        <div class="exval">${c.raw}</div>
+        <div class="exmeta">${c.subs} rows ${chip}</div>
+      </div>
+      <div class="exright">
+        <button class="linkbtn" onclick="moveToPlans('${c.raw}')"><span class="ms">arrow_upward</span>Move to Plans</button>
+        <div class="exhint">becomes a quoted plan · SBC required</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('planBucket').innerHTML = html;
+  document.getElementById('excBucket').innerHTML = '';
+}
+
+/* STEP 2 */
+function renderStep2(){
+  const pl = plans();
+  let missing=0;
+  document.getElementById('sbcRows').innerHTML = pl.map(p=>{
+    const attached = sbcState==='all' ? true : p.sbc;
+    if(!attached) missing++;
+    if(attached){
+      return `<div class="sbcrow attached">
+        <div class="stat"><span class="ms">check_circle</span></div>
+        <div><div class="pname">${p.name}</div>
+          <div class="psub"><span class="filechip"><span class="ms">picture_as_pdf</span>${p.sbcFile||('SBC_'+p.name.replace(/ /g,'_')+'.pdf')}</span> pre-fills Step 3 design</div></div>
+        <div class="sbcact"><button class="btn btn-ghost btn-sm"><span class="ms">visibility</span>View</button><button class="btn btn-ghost btn-sm"><span class="ms">swap_horiz</span>Replace</button></div>
+      </div>`;
+    }
+    return `<div class="sbcrow missing">
+      <div class="stat"><span class="ms">cancel</span></div>
+      <div><div class="pname">${p.name}</div>
+        <div class="psub">No SBC attached · ${p.subs} subscribers from census</div></div>
+      <div class="sbcact"><button class="linkbtn"><span class="ms">attach_file</span>Map existing file</button><button class="btn btn-navy btn-sm"><span class="ms">upload</span>Upload SBC</button></div>
+    </div>`;
+  }).join('');
+  const ok = pl.length - missing;
+  document.getElementById('sbcGateCount').innerHTML =
+    `<div class="gatecount"><span class="g ok"><span class="ms">check_circle</span>${ok} attached</span>${missing?`<span class="g miss"><span class="ms">error</span>${missing} missing</span>`:''}</div>`;
+}
+
+/* STEP 3 */
+function renderStep3(){
+  const pl = plans();
+  if(activePlanIdx >= pl.length) activePlanIdx = 0;
+  document.getElementById('planRail').innerHTML =
+    `<div class="lbl"><span class="t"><span class="ms">auto_awesome</span>Plans from census</span><span class="s">${pl.length} classified · no cap</span></div>` +
+    pl.map((p,i)=>`<button class="pchip ${i===activePlanIdx?'on':''}" onclick="setPlan(${i})"><span class="src"></span>${p.name}<span class="ms x">close</span></button>`).join('');
+
+  const p = pl[activePlanIdx];
+  document.getElementById('seedSummary').innerHTML =
+    `Enrollment for <strong>${p.name}</strong> seeded from census — <strong>${p.subs} subscribers</strong> across ${TIERS.filter(t=>p.tiers[t.code]>0).length} tier(s). ${p.sbc?'SBC attached → plan-design fields pre-filled below.':'No SBC attached — plan-design fields are blank for manual entry.'}`;
+
+  document.getElementById('tierGrid').innerHTML = TIERS.map(t=>{
+    const v = p.tiers[t.code]||0;
+    return `<div class="tiercard ${v===0?'zero':''}">
+      <div class="tag" style="background:${t.color};">${t.code}</div>
+      <div><div class="tn">${t.name}</div><div class="td">${t.desc}</div></div>
+      <div class="num">${v}</div>
+    </div>`;
+  }).join('');
+  const chips = TIERS.filter(t=>p.tiers[t.code]>0).map(t=>`<span class="c"><span class="d" style="background:${t.color};"></span>${t.code}·${p.tiers[t.code]}</span>`).join('');
+  document.getElementById('totalBar').innerHTML =
+    `<span class="tt">Total</span><span class="tn">${p.subs}</span><span class="tt">subscribers</span><div class="chips">${chips}</div>`;
+}
+function setPlan(i){ activePlanIdx=i; renderStep3(); }
+
+/* FOOTER */
+function renderFooter(step){
+  const f = document.getElementById('footer');
+  if(step===1){
+    f.innerHTML = `<div class="lft"><a><span class="ms">arrow_back</span>Back to File Upload</a><span class="sep"></span><a><span class="ms">bookmark</span>Save Draft</a></div>
+      <div class="rgt"><span class="gatehint ok"><span class="ms">check_circle</span>Classification verified</span><button class="btn btn-gold"><span class="ms">check</span>Apply &amp; Continue</button></div>`;
+  } else if(step===2){
+    const missing = sbcState==='all'?0:plans().filter(p=>!p.sbc).length;
+    const hint = missing
+      ? `<span class="gatehint miss"><span class="ms">warning</span>${missing} plan${missing>1?'s':''} missing an SBC</span>`
+      : `<span class="gatehint ok"><span class="ms">check_circle</span>All plan SBCs attached</span>`;
+    f.innerHTML = `<div class="lft"><a><span class="ms">arrow_back</span>Back: Group Census</a><span class="sep"></span><a><span class="ms">bookmark</span>Save Draft</a></div>
+      <div class="rgt">${hint}<div class="nextlabel"><div class="nl1">Next Step</div><div class="nl2">Current Plan Design</div></div>
+      <button class="btn btn-navy" onclick="continueStep2()"><span class="ms">arrow_forward</span>Continue</button></div>`;
+  } else {
+    f.innerHTML = `<div class="lft"><a><span class="ms">arrow_back</span>Back: Current Coverage</a><span class="sep"></span><a><span class="ms">bookmark</span>Save Draft</a></div>
+      <div class="rgt"><div class="nextlabel"><div class="nl1">Next Step</div><div class="nl2">Quote Request</div></div>
+      <button class="btn btn-navy"><span class="ms">arrow_forward</span>Continue</button></div>`;
+  }
+}
+function continueStep2(){
+  const missing = sbcState==='all'?[]:plans().filter(p=>!p.sbc);
+  if(missing.length){
+    document.getElementById('confirmList').innerHTML = missing.map(p=>`<li>${p.name} — ${p.subs} subscribers</li>`).join('');
+    document.getElementById('confirm').classList.add('show');
+  } else { setView(3); }
+}
+function closeConfirm(){ document.getElementById('confirm').classList.remove('show'); }
+
+/* VIEW SWITCH */
+function setView(n){
+  ['view1','view2','view3'].forEach((v,i)=>document.getElementById(v).classList.toggle('hidden', i!==n-1));
+  ['b1','b2','b3'].forEach((b,i)=>document.getElementById(b).classList.toggle('on', i===n-1));
+  const m = STEP_META[n-1];
+  document.getElementById('ptH').textContent = m.title;
+  document.getElementById('ptP').textContent = m.sub;
+  renderStepBar(n);
+  document.getElementById('sbcToggle').style.display = n===2?'flex':'none';
+  document.getElementById('toggleLbl').style.display = n===2?'block':'none';
+  if(n===1) renderStep1();
+  if(n===2) renderStep2();
+  if(n===3) renderStep3();
+  renderFooter(n);
+  window.scrollTo(0,0);
+}
+function setSbcState(s){
+  sbcState=s;
+  document.getElementById('s_miss').classList.toggle('on', s==='miss');
+  document.getElementById('s_all').classList.toggle('on', s==='all');
+  renderStep2(); renderFooter(2);
+}
+setView(1);
+</script>
+</body>
+</html>
